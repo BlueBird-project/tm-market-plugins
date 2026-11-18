@@ -42,6 +42,10 @@ class FlexOfferQueries(QueryObject):
      ${table_alias}."flex_request_uri" = :flex_request_uri
     """
 
+    GET_FLEX_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
+     ${table_alias}."flex_request_uri" = :flex_request_uri AND ${table_alias}.cost_update_ts IS  NULL
+      AND ${table_alias}.asset_manager_uri  =:asset_manager_uri """
+
     GET_REQUEST_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
      ${table_alias}."flex_request_uri" = :flex_request_uri AND ${table_alias}.cost_update_ts IS NOT NULL
       AND ${table_alias}.asset_manager_uri  =:asset_manager_uri """
@@ -92,7 +96,7 @@ class ContractAPIImpl(ContractAPI):
     def __init__(self, table_prefix: str):
         super(ContractAPI, self).__init__(table_prefix=table_prefix)
         self.flex_request_query: FlexRequestQueries = FlexRequestQueries.build(table_prefix=table_prefix)
-        self.flex_offer_queries: FlexOfferQueries =FlexOfferQueries.build(table_prefix=table_prefix)
+        self.flex_offer_queries: FlexOfferQueries = FlexOfferQueries.build(table_prefix=table_prefix)
         self.contract_queries: ContractQueries = ContractQueries.build(table_prefix=table_prefix)
 
     def list_request(self, ts: TimeSpan) -> List[FlexRequest]:
@@ -142,7 +146,7 @@ class ContractAPIImpl(ContractAPI):
     def add_offer_price(self, offers: List[FlexPriceOffer]) -> List[FlexPriceOffer]:
         with ConnectionWrapper() as conn:
             for o in offers:
-                flex_offer: Optional[FlexPriceOffer] = conn.get(q=self.flex_offer_queries.GET_REQUEST_OFFER,
+                flex_offer: Optional[FlexPriceOffer] = conn.get(q=self.flex_offer_queries.GET_FLEX_OFFER,
                                                                 args={"flex_request_uri": o.flex_request_uri,
                                                                       "asset_manager_uri": o.asset_manager_uri},
                                                                 obj_type=FlexPriceOffer)
@@ -150,7 +154,9 @@ class ContractAPIImpl(ContractAPI):
                     raise ValueError(f"Offer for {o.flex_request_uri}:{o.asset_manager_uri} not found")
                 assert flex_offer.flex_value == o.flex_value
                 conn.update(q=self.flex_offer_queries.UPDATE_OFFER_PRICE,
-                            args={"price_value": o.price_value})
+                            args={"price_value": o.price_value, "flex_request_uri": o.flex_request_uri,
+                                  "asset_manager_uri": o.asset_manager_uri})
+
                 cost_update_ts = conn.get(q=self.flex_offer_queries.GET_REQUEST_OFFER,
                                           args={"flex_request_uri": o.flex_request_uri,
                                                 "asset_manager_uri": o.asset_manager_uri},

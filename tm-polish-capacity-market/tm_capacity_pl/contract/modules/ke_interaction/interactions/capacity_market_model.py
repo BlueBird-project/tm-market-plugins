@@ -170,33 +170,33 @@ class KEFlexOffer(BindingsBase):
             flex_price=flex_price,
             ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.value, float))
 
-
-@ki_object("price-offer")
-class KEFlexPriceOffer(BindingsBase):
-    market: URIRef = URIRef(market_settings.uri)
-    flex_request: URIRef
-    asset_manager: URIRef
-    flex_profile: URIRef
-    profile_price: URIRef
-    price: Literal
-    flex_dp: URIRef
-    flex_dpr: URIRef
-    flex_value: Literal
-    ts: Literal
-    price_dp: URIRef
-    price_dpr: URIRef
-    price_value: Literal
-
-    @property
-    def ts_ms(self) -> int:
-        return time_utils.xsd_to_ts(self.ts)
-
-    def rdf_parse(self) -> FlexOffer:
-        return FlexOffer(
-            flex_request_uri=self.flex_request.n3(), asset_manager_uri=self.asset_manager.n3(),
-            flex_profile_uri=self.flex_profile.n3(), profile_price_uri=self.profile_price.n3(),
-            flex_price=self.convert_value(self.price_value, float),
-            ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.flex_value, float))
+#
+# @ki_object("price-offer")
+# class KEFlexPriceOffer(BindingsBase):
+#     market: URIRef = URIRef(market_settings.uri)
+#     flex_request: URIRef
+#     asset_manager: URIRef
+#     flex_profile: URIRef
+#     profile_price: URIRef
+#     price: Literal
+#     flex_dp: URIRef
+#     flex_dpr: URIRef
+#     flex_value: Literal
+#     ts: Literal
+#     price_dp: URIRef
+#     price_dpr: URIRef
+#     price_value: Literal
+#
+#     @property
+#     def ts_ms(self) -> int:
+#         return time_utils.xsd_to_ts(self.ts)
+#
+#     def rdf_parse(self) -> FlexOffer:
+#         return FlexOffer(
+#             flex_request_uri=self.flex_request.n3(), asset_manager_uri=self.asset_manager.n3(),
+#             flex_profile_uri=self.flex_profile.n3(), profile_price_uri=self.profile_price.n3(),
+#             flex_price=self.convert_value(self.price_value, float),
+#             ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.flex_value, float))
 
 
 @ki_object("price-offer", allow_partial=True)
@@ -211,8 +211,8 @@ class KEFlexPriceOffer(BindingsBase):
     flex_request: URIRef
     flex_profile: URIRef
     asset_manager: URIRef
-    profile_price: URIRef
-    price: Literal
+    profile_price: Optional[URIRef]=None
+    price: OptionalLiteral=None
     flex_dp: URIRef
     flex_dpr: URIRef
     ts: Literal
@@ -230,7 +230,7 @@ class KEFlexPriceOffer(BindingsBase):
             flex_request_uri=self.flex_request.n3(), asset_manager_uri=self.asset_manager.n3(),
             flex_profile_uri=self.flex_profile.n3(), profile_price_uri=self.profile_price.n3(),
             flex_price=self.convert_value(self.price, float),
-            ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.value, float),
+            ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.flex_value, float),
             price_value=self.convert_value(self.price_value, float), )
     # @staticmethod
     # def to_rdf(o: FlexPriceOffer) -> 'KEFlexPriceOffer':
