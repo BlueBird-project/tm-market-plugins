@@ -84,13 +84,13 @@ def _post_contract_ack(contract_ack: List[KEFlexContractACK]) -> List[KEFlexCont
 @ki.post("contract")
 def _post_contract() -> List[KEFlexContract]:
     from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_contracts
-    return get_contracts(kb_id=ki.get_kb_id())
+    return get_contracts()
 
 
 @ki.answer("contract")
 def _answer_contract(ki_id, bindings: List[KEFlexContractQuery]) -> List[KEFlexContract]:
     from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_contracts
-    return get_contracts(kb_id=ki.get_kb_id(), query=bindings)
+    return get_contracts(query=bindings)
 
 
 ###############

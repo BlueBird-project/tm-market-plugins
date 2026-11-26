@@ -60,11 +60,11 @@ class FlexContractQueries(QueryObject):
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}"  
     ( "asset_manager_id", "flex_request_uri", "contract_uri", "market_uri", "flex_dp_uri", "cost_dp_uri", 
-    "flex_dpr_uri", "cost_dpr_uri", "flex_value", "cost_value", "period_uri_uri", "ts_date_from", "ts_date_to", 
+    "flex_dpr_uri", "cost_dpr_uri", "flex_value", "cost_value", "period_uri", "ts_date_from", "ts_date_to", 
     "ts", "ack", "ack_ts", "update_ts" ) 
     VALUES 
     ( :asset_manager_id, :flex_request_uri, :contract_uri, :market_uri, :flex_dp_uri, :cost_dp_uri,
-     :flex_dpr_uri, :cost_dpr_uri, :flex_value, :cost_value, :period_uri_uri, :ts_date_from, :ts_date_to, 
+     :flex_dpr_uri, :cost_dpr_uri, :flex_value, :cost_value, :period_uri, :ts_date_from, :ts_date_to, 
      :ts, :ack, :ack_ts, EXTRACT(epoch FROM current_timestamp) *1000) );
    """
     UPDATE = """UPDATE "${table_prefix}${table_name}" SET  "ack" = :ack,

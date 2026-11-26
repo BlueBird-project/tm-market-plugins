@@ -86,12 +86,11 @@ class KEFlexContractACK(BindingsBase):
 
     def rdf_parse(self, kb_id: str) -> FlexContract:
         return FlexContract(
-            contract_uri=self.contract_uri.n3(), flex_request_uri=self.flex_request_uri.n3(),
-            asset_manager_id=ACKContractUri.parse(self.contract_uri, prefix=kb_id).asset_manager_id,
+            contract_uri=self.contract.n3(), flex_request_uri=self.flex_request.n3(),
+            asset_manager_id=ACKContractUri.parse(self.contract, prefix=kb_id).asset_manager_id,
             flex_value=self.convert_value(self.accepted_flex, float),
             price_value=self.convert_value(self.accepted_price, float),
             ack_ts=time_utils.xsd_to_ts(self.ts), )
-
 
 @ki_split_uri(uri_template="/contract_ack/${ack_time}")
 class ACKExecutionUri(SplitURIBase):

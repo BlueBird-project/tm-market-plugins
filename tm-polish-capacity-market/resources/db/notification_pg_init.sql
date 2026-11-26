@@ -25,7 +25,7 @@
      "cost_dpr_uri" character varying(250) NOT NULL,
      "flex_value" double precision NOT NULL,
      "price_value" double precision NOT NULL,
-     "period_uri_uri" character varying(250) NOT NULL,
+     "period_uri" character varying(250) NOT NULL,
      "ts_date_from" bigint  NOT NULL,
      "ts_date_to" bigint  NOT NULL,
      "ts" bigint  NOT NULL,
@@ -34,6 +34,7 @@
       "update_ts"  bigint  NOT NULL,
           CONSTRAINT "${table_prefix}flex_contract_pk" PRIMARY KEY ("contract_uri")
  )
+
 
 WITH (oids = false);
 

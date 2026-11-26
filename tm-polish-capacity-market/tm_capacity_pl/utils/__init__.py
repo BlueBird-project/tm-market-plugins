@@ -2,6 +2,8 @@ import math
 from typing import Optional
 
 from pydantic import BaseModel
+from rdflib import URIRef
+from rdflib.util import from_n3
 
 DAY_MS = 24 * 3600 * 1000
 WEEK_MS = 7 * DAY_MS
@@ -88,3 +90,11 @@ def isp_unit_to_ms(isp_unit: int) -> int:
     """
     _minute_ms = 60 * 1000
     return isp_unit * _minute_ms
+
+
+def str_to_uri(n3_uri: str) -> URIRef:
+    uri = from_n3(n3_uri)
+    if isinstance(uri, URIRef):
+        return uri
+    else:
+        raise ValueError(f"Invalid n3 uri {n3_uri}")

@@ -60,7 +60,7 @@ class FlexOfferQueries(QueryObject):
      extract(epoch from now()) * 1000) """
 
     UPDATE_OFFER_PRICE = """UPDATE "${table_prefix}${table_name}" 
-    SET price_value = :price_value AND cost_update_ts EXTRACT(epoch FROM current_timestamp) *1000) 
+    SET price_value = :price_value , cost_update_ts = extract(epoch from now()) * 1000 
     WHERE flex_request_uri = :flex_request_uri and asset_manager_uri = :asset_manager_uri """
 
 

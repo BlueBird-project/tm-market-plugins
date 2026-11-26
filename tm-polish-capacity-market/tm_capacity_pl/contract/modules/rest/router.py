@@ -3,7 +3,7 @@ from typing import List, Optional, Dict
 from effi_onto_tools.db import TimeSpan
 from fastapi import APIRouter
 
-from tm_capacity_pl.models.contract import FlexRequest, FlexPriceOffer
+from tm_capacity_pl.models.contract import FlexRequest, FlexPriceOffer, FlexContract, FlexAssetContract
 
 router = APIRouter(prefix="")
 
@@ -27,6 +27,13 @@ async def get_current_offer() -> List[FlexPriceOffer]:
     return current_offer()
 
 
+@router.get("/contract")
+async def get_current_offer() -> List[FlexAssetContract]:
+    from tm_capacity_pl.contract.modules.market.contract import current_contract
+
+    return current_contract()
+
+
 @router.post("/flex_request/publish", tags=["publish"])
 async def post_current_request() -> List[str]:
     from tm_capacity_pl.contract.modules.rest import service
@@ -34,9 +41,9 @@ async def post_current_request() -> List[str]:
 
 
 @router.get("/contract_ack", tags=["publish"])
-async def post_current_request() -> FlexRequest:
+async def contract_ack(flex_ratio: float = 1.0) -> List[FlexContract]:
     from tm_capacity_pl.contract.modules.market.contract import confirm_current_offer
-    return confirm_current_offer()
+    return confirm_current_offer(flex_ratio=flex_ratio)
 
 #     return service.init_contract(contract_ts=contract_ts)
 
