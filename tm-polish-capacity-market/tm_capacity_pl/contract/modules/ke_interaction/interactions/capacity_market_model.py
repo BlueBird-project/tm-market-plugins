@@ -7,7 +7,7 @@ from rdflib.util import from_n3
 
 from capacity_market_utils import POLAND_TZ
 from tm_capacity_pl.contract.config import market_settings
-from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContract
+from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContractACK
 
 
 @ki_object("baseline-request", allow_partial=True)

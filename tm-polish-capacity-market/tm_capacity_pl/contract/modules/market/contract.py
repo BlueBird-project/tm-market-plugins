@@ -4,7 +4,7 @@ from ke_client.utils import time_utils
 from rdflib import Literal, URIRef
 from rdflib.util import from_n3
 
-from tm_capacity_pl.models.contract import FlexPriceOffer, FlexContract, FlexAssetContract, FlexOffer
+from tm_capacity_pl.models.contract import FlexPriceOffer, FlexContractACK, FlexAssetContract, FlexOffer
 from tm_capacity_pl.shared import POLAND_TZ
 from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractACK, ACKExecutionUri, ACKContractUri
 
@@ -26,7 +26,7 @@ def current_contract() -> List[FlexAssetContract]:
     return dao_manager.contract_api.get_current_contracts()
 
 
-def confirm_current_offer(flex_ratio: float = 1.0, accepted_price: float = 0) -> List[FlexContract]:
+def confirm_current_offer(flex_ratio: float = 1.0, accepted_price: float = 0) -> List[FlexContractACK]:
     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
     from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_interactions import \
         post_contract

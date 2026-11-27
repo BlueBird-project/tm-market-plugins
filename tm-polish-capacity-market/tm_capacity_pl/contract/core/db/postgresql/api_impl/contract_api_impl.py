@@ -6,7 +6,7 @@ from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 from tm_capacity_pl.contract.core.db.api.contract_api import ContractAPI
 from tm_capacity_pl.contract.core.db.postgresql.api_impl import QueryObject
 from tm_capacity_pl.contract.core.db.postgresql.api_impl.asset_manager_api_impl import AssetManagerQueries
-from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContract, FlexAssetContract
+from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContractACK, FlexAssetContract
 
 
 class FlexRequestQueries(QueryObject):
@@ -226,7 +226,7 @@ class ContractAPIImpl(ContractAPI):
 
             return contract
 
-    def add_contract(self, contract: FlexContract) -> FlexContract:
+    def add_contract(self, contract: FlexContractACK) -> FlexContractACK:
         with ConnectionWrapper() as conn:
             update_ts = conn.insert(q=self.contract_queries.INSERT_CONTRACT, args=vars(contract),
                                     return_id_col=["update_ts"])

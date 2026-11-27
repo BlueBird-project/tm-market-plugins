@@ -4,7 +4,7 @@ from typing import List, Optional
 from effi_onto_tools.db import TimeSpan
 from effi_onto_tools.db.dao import DAO
 
-from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContract, FlexAssetContract
+from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContractACK, FlexAssetContract
 
 
 class ContractAPI(DAO):
@@ -55,5 +55,5 @@ class ContractAPI(DAO):
         pass
 
     @abstractmethod
-    def add_contract(self, contract: FlexContract) -> FlexContract:
+    def add_contract(self, contract: FlexContractACK) -> FlexContractACK:
         pass
