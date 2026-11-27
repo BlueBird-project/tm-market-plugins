@@ -21,18 +21,21 @@ class AssetManagerQueries(QueryObject):
         asset_manager_id = :asset_manager_id"""
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}" 
-    (   "asset_manager_id","asset_manager_uri" )  VALUES (  :asset_manager_id,:asset_manager_uri) 
+    ( "asset_manager_uri" )  VALUES (  :asset_manager_uri) 
     """
 
 
 class FlexContractQueries(QueryObject):
     __TABLE_NAME__ = "flex_contract"
+    # __PROJECTION__ = """ ${table_alias}."asset_manager_id",  ${table_alias}."flex_request_uri",
+    #  ${table_alias}."contract_uri",  ${table_alias}."market_uri",  ${table_alias}."flex_dp_uri",
+    #  ${table_alias}."cost_dp_uri",  ${table_alias}."flex_dpr_uri",  ${table_alias}."cost_dpr_uri",
+    #  ${table_alias}."flex_value",  ${table_alias}."price_value",  ${table_alias}."period_uri_uri",
+    #   ${table_alias}."ts_date_from",  ${table_alias}."ts_date_to",  ${table_alias}."ts",  ${table_alias}."ack",
+    #     ${table_alias}."ack_ts",  ${table_alias}."update_ts"  """
     __PROJECTION__ = """ ${table_alias}."asset_manager_id",  ${table_alias}."flex_request_uri",
-     ${table_alias}."contract_uri",  ${table_alias}."market_uri",  ${table_alias}."flex_dp_uri",  
-     ${table_alias}."cost_dp_uri",  ${table_alias}."flex_dpr_uri",  ${table_alias}."cost_dpr_uri",  
-     ${table_alias}."flex_value",  ${table_alias}."cost_value",  ${table_alias}."period_uri_uri", 
-      ${table_alias}."ts_date_from",  ${table_alias}."ts_date_to",  ${table_alias}."ts",  ${table_alias}."ack",
-        ${table_alias}."ack_ts",  ${table_alias}."update_ts"  """
+     ${table_alias}."contract_uri",    ${table_alias}."flex_value",  ${table_alias}."price_value",  
+      ${table_alias}."ack_ts",  ${table_alias}."update_ts"  """
     LIST = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}     
     LEFT JOIN  ""${table_prefix}""" + AssetManagerQueries.__TABLE_NAME__ + """" as _asset_manager 
     on _asset_manager.asset_manager_id = ${table_alias}."asset_manager_id" 
@@ -60,11 +63,11 @@ class FlexContractQueries(QueryObject):
 
     INSERT = """INSERT INTO "${table_prefix}${table_name}"  
     ( "asset_manager_id", "flex_request_uri", "contract_uri", "market_uri", "flex_dp_uri", "cost_dp_uri", 
-    "flex_dpr_uri", "cost_dpr_uri", "flex_value", "cost_value", "period_uri", "ts_date_from", "ts_date_to", 
+    "flex_dpr_uri", "cost_dpr_uri", "flex_value", "price_value", "period_uri", "ts_date_from", "ts_date_to", 
     "ts", "ack", "ack_ts", "update_ts" ) 
     VALUES 
     ( :asset_manager_id, :flex_request_uri, :contract_uri, :market_uri, :flex_dp_uri, :cost_dp_uri,
-     :flex_dpr_uri, :cost_dpr_uri, :flex_value, :cost_value, :period_uri, :ts_date_from, :ts_date_to, 
+     :flex_dpr_uri, :cost_dpr_uri, :flex_value, :price_value, :period_uri, :ts_date_from, :ts_date_to, 
      :ts, :ack, :ack_ts, EXTRACT(epoch FROM current_timestamp) *1000) );
    """
     UPDATE = """UPDATE "${table_prefix}${table_name}" SET  "ack" = :ack,

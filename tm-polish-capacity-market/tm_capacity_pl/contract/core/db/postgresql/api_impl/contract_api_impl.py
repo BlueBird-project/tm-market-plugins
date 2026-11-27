@@ -36,16 +36,19 @@ class FlexOfferQueries(QueryObject):
      ${table_alias}.flex_profile_uri, ${table_alias}.profile_price_uri, ${table_alias}.flex_price,
       ${table_alias}.ts, ${table_alias}.flex_value,${table_alias}.price_value,
       ${table_alias}.update_ts, ${table_alias}.cost_update_ts"""
+    __PROJECTION_REQUEST_OFFER__ = """${table_alias}.flex_request_uri, ${table_alias}.asset_manager_uri,
+     ${table_alias}.flex_profile_uri, ${table_alias}.profile_price_uri, ${table_alias}.flex_price,
+      ${table_alias}.ts, ${table_alias}.flex_value,  ${table_alias}.update_ts """
 
     LIST_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}   """
-    LIST_REQUEST_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
+    LIST_REQUEST_OFFER = """SELECT """ + __PROJECTION_REQUEST_OFFER__ + """ FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
      ${table_alias}."flex_request_uri" = :flex_request_uri
     """
 
     GET_FLEX_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
-     ${table_alias}."flex_request_uri" = :flex_request_uri AND ${table_alias}.cost_update_ts IS  NULL
+     ${table_alias}."flex_request_uri" = :flex_request_uri
       AND ${table_alias}.asset_manager_uri  =:asset_manager_uri """
-
+    # AND ${table_alias}.cost_update_ts IS  NULL
     GET_REQUEST_OFFER = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
      ${table_alias}."flex_request_uri" = :flex_request_uri AND ${table_alias}.cost_update_ts IS NOT NULL
       AND ${table_alias}.asset_manager_uri  =:asset_manager_uri """
@@ -57,7 +60,19 @@ class FlexOfferQueries(QueryObject):
     (flex_request_uri, asset_manager_uri, flex_profile_uri, profile_price_uri, flex_price, ts, flex_value, update_ts)
     VALUES
      (:flex_request_uri, :asset_manager_uri, :flex_profile_uri, :profile_price_uri, :flex_price, :ts, :flex_value, 
-     extract(epoch from now()) * 1000) """
+     extract(epoch from now()) * 1000)
+     ON CONFLICT ("flex_request_uri", "asset_manager_uri" ) DO UPDATE 
+       SET   update_ts = 
+         case
+            when   CAST(${table_prefix}${table_name}.flex_value*1000 AS int)  = CAST(EXCLUDED.flex_value*1000 AS int ) 
+                    then  ${table_prefix}${table_name}.update_ts
+            else  
+                extract(epoch from now()) * 1000 
+                END , 
+     ts=EXCLUDED.ts ,  flex_price=EXCLUDED.flex_price , flex_value=EXCLUDED.flex_value ,
+       profile_price_uri=EXCLUDED.profile_price_uri , flex_profile_uri=EXCLUDED.flex_profile_uri  
+      
+      """
 
     UPDATE_OFFER_PRICE = """UPDATE "${table_prefix}${table_name}" 
     SET price_value = :price_value , cost_update_ts = extract(epoch from now()) * 1000 
@@ -70,22 +85,46 @@ class ContractQueries(QueryObject):
     __TABLE_NAME__ = "flex_contract"
 
     __PROJECTION__ = """ ${table_alias}."contract_uri", ${table_alias}."flex_request_uri", ${table_alias}."ack_ts",
-     ${table_alias}."update_ts", ${table_alias}."flex_value", ${table_alias}."price_value" """
+     ${table_alias}."asset_manager_id",  ${table_alias}."update_ts", ${table_alias}."flex_value",
+      ${table_alias}."price_value" """
 
-    FIND_CURRENT_CONTRACT = """SELECT ${projection} , asset_table.asset_manager_uri  ,asset_table.asset_manager_id
-        FROM "${table_prefix}${table_name}" as ${table_alias} , request_table.ts_from, request_table.ts_to
-        LEFT JOIN  "${table_prefix}""" + AssetManagerQueries.__TABLE_NAME__ + """ as asset_table 
-        on ${table_prefix}.asset_manager_id = asset_table.asset_manager_id = 
-        LEFT JOIN  "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """ as request_table 
+    FIND_CURRENT_CONTRACT = """SELECT ${projection} , asset_table.asset_manager_uri  ,asset_table.asset_manager_id, 
+        request_table.ts_from, request_table.ts_to
+        FROM "${table_prefix}${table_name}" as ${table_alias} 
+          JOIN  "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" as request_table 
         on request_table.flex_request_uri =  ${table_alias}."flex_request_uri"
-        LEFT JOIN ( SELECT MAX("create_ts") as max_create_ts FROM
+          JOIN  "${table_prefix}""" + FlexOfferQueries.__TABLE_NAME__ + """" as offer_table 
+        on offer_table.flex_request_uri =  ${table_alias}."flex_request_uri"
+          JOIN  "${table_prefix}""" + AssetManagerQueries.__TABLE_NAME__ + """" as asset_table 
+        on offer_table.asset_manager_uri = asset_table.asset_manager_uri  
+          JOIN ( SELECT MAX("create_ts") as max_create_ts FROM
             "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" ) _t
              on _t.max_create_ts = request_table.create_ts 
         WHERE     coalesce(  asset_table.asset_manager_uri =:asset_manager_uri,TRUE)
     """
+    GET_CONTRACT = """SELECT ${projection}, asset_table.asset_manager_uri  ,asset_table.asset_manager_id,
+         request_table.ts_from, request_table.ts_to 
+     FROM "${table_prefix}${table_name}" as ${table_alias}  
+          JOIN  "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" as request_table 
+        on request_table.flex_request_uri =  ${table_alias}."flex_request_uri"
+          JOIN  "${table_prefix}""" + FlexOfferQueries.__TABLE_NAME__ + """" as offer_table 
+        on offer_table.flex_request_uri =  ${table_alias}."flex_request_uri"
+          JOIN  "${table_prefix}""" + AssetManagerQueries.__TABLE_NAME__ + """" as asset_table 
+        on offer_table.asset_manager_uri = asset_table.asset_manager_uri  
+      WHERE      ${table_alias}.contract_uri =:contract_uri      """
+    FIND_CONTRACT = """SELECT ${projection}, asset_table.asset_manager_uri  ,asset_table.asset_manager_id,
+         request_table.ts_from, request_table.ts_to 
+     FROM "${table_prefix}${table_name}" as ${table_alias}  
+          JOIN  "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" as request_table 
+        on request_table.flex_request_uri =  ${table_alias}."flex_request_uri"
+          JOIN  "${table_prefix}""" + FlexOfferQueries.__TABLE_NAME__ + """" as offer_table 
+        on offer_table.flex_request_uri =  ${table_alias}."flex_request_uri"
+          JOIN  "${table_prefix}""" + AssetManagerQueries.__TABLE_NAME__ + """" as asset_table 
+        on offer_table.asset_manager_uri = asset_table.asset_manager_uri  
+      WHERE      ${table_alias}.flex_request_uri =:flex_request_uri  and   ${table_alias}.asset_manager_id =:asset_manager_id      """
 
     INSERT_CONTRACT = """INSERT INTO ${table_prefix}${table_name} 
-    (contract_uri, flex_request_uri,asset_manager_id ack_ts, flex_value, price_value,  update_ts)
+    (contract_uri, flex_request_uri,asset_manager_id ,ack_ts, flex_value, price_value,  update_ts)
     VALUES
      (:contract_uri, :flex_request_uri,:asset_manager_id, :ack_ts, :flex_value, :price_value,
      extract(epoch from now()) * 1000) """
@@ -152,6 +191,7 @@ class ContractAPIImpl(ContractAPI):
                                                                 obj_type=FlexPriceOffer)
                 if flex_offer is None:
                     raise ValueError(f"Offer for {o.flex_request_uri}:{o.asset_manager_uri} not found")
+
                 assert flex_offer.flex_value == o.flex_value
                 conn.update(q=self.flex_offer_queries.UPDATE_OFFER_PRICE,
                             args={"price_value": o.price_value, "flex_request_uri": o.flex_request_uri,
@@ -166,8 +206,23 @@ class ContractAPIImpl(ContractAPI):
 
     def get_current_contracts(self, asset_manager_uri: Optional[str] = None) -> List[FlexAssetContract]:
         with ConnectionWrapper() as conn:
-            contract = conn.get(q=self.contract_queries.FIND_CURRENT_CONTRACT,
-                                args={"asset_manager_uri": asset_manager_uri}, obj_type=FlexAssetContract)
+            contracts = conn.select(q=self.contract_queries.FIND_CURRENT_CONTRACT,
+                                    args={"asset_manager_uri": asset_manager_uri}, obj_type=FlexAssetContract)
+
+            return contracts
+
+    def find_contract(self, asset_manager_id: int, flex_request_uri: str) -> Optional[FlexAssetContract]:
+        with ConnectionWrapper() as conn:
+            contracts = conn.get(q=self.contract_queries.FIND_CONTRACT,
+                                 args={"flex_request_uri": flex_request_uri, "asset_manager_id":  asset_manager_id },
+                                 obj_type=FlexAssetContract)
+
+            return contracts
+
+    def get_contract(self, contract_uri: str) -> Optional[FlexAssetContract]:
+        with ConnectionWrapper() as conn:
+            contract = conn.get(q=self.contract_queries.GET_CONTRACT,
+                                args={"contract_uri": contract_uri}, obj_type=FlexAssetContract)
 
             return contract
 

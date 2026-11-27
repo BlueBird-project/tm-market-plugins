@@ -48,6 +48,7 @@ CREATE TABLE "${table_prefix}flex_offer" (
 CREATE TABLE "${table_prefix}flex_contract" (
         contract_uri VARCHAR(250) PRIMARY KEY,
         flex_request_uri VARCHAR(250) NOT NULL,
+        asset_manager_id bigint  NOT NULL,
         ack_ts BIGINT NOT NULL,
         update_ts BIGINT NOT NULL,
         flex_value DOUBLE PRECISION,
@@ -57,4 +58,9 @@ CREATE TABLE "${table_prefix}flex_contract" (
         ON DELETE RESTRICT ON UPDATE CASCADE
     );
 
+ALTER TABLE "${table_prefix}flex_contract"
+ADD CONSTRAINT "${table_prefix}flex_contract_flex_request_uri_asset_manager_id" UNIQUE ("flex_request_uri", "asset_manager_id");
+
+ALTER TABLE "${table_prefix}flex_contract" ADD FOREIGN KEY ("asset_manager_id") REFERENCES
+"${table_prefix}asset_manager" ("asset_manager_id") ON DELETE RESTRICT ON UPDATE CASCADE NOT DEFERRABLE;
 

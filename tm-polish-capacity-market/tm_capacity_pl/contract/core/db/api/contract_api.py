@@ -48,5 +48,12 @@ class ContractAPI(DAO):
         pass
 
     @abstractmethod
+    def find_contract(self, asset_manager_id: int, flex_request_uri: str) -> Optional[FlexAssetContract]:
+        pass
+    @abstractmethod
+    def get_contract(self, contract_uri: str) -> Optional[FlexAssetContract]:
+        pass
+
+    @abstractmethod
     def add_contract(self, contract: FlexContract) -> FlexContract:
         pass
