@@ -83,8 +83,9 @@ def get_contracts(query: Optional[List[KEFlexContractQuery]] = None) -> List[KEF
     acc: List[FlexAssetContract] = []
     if query is None:
         acc = dao_manager.contract_api.get_current_contracts()
-    for q in query:
-        acc += dao_manager.contract_api.get_current_contracts(asset_manager_uri=q.asset_manager.n3())
+    else:
+        for q in query:
+            acc += dao_manager.contract_api.get_current_contracts(asset_manager_uri=q.asset_manager.n3())
 
     res = [KEFlexContract.init(flex_request=str_to_uri(c.flex_request_uri),
                                contract_uri=str_to_uri(c.contract_uri),

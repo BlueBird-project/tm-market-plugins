@@ -139,6 +139,7 @@ class FlexRequestUri(SplitURIBase):
 class KEFlexOffer(BindingsBase):
     market: URIRef = URIRef(market_settings.uri)
     flex_request: URIRef
+    flex_offer: URIRef
     asset_manager: URIRef
     flex_profile: URIRef
     profile_price: Optional[URIRef]=None
@@ -209,6 +210,7 @@ class KEFlexPriceOfferQuery(BindingsBase):
 class KEFlexPriceOffer(BindingsBase):
     market: URIRef = URIRef(market_settings.uri)
     flex_request: URIRef
+    flex_offer: URIRef
     flex_profile: URIRef
     asset_manager: URIRef
     profile_price: Optional[URIRef]=None

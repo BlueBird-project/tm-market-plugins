@@ -4,9 +4,15 @@ from ke_client.utils import time_utils
 from rdflib import Literal, URIRef
 from rdflib.util import from_n3
 
-from tm_capacity_pl.models.contract import FlexPriceOffer, FlexContract, FlexAssetContract
+from tm_capacity_pl.models.contract import FlexPriceOffer, FlexContract, FlexAssetContract, FlexOffer
 from tm_capacity_pl.shared import POLAND_TZ
 from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractACK, ACKExecutionUri, ACKContractUri
+
+
+def current_flex_offer() -> List[FlexOffer]:
+    from tm_capacity_pl.contract.core.db.postgresql import dao_manager
+    current_request = dao_manager.contract_api.current_request()
+    return dao_manager.contract_api.list_flex_offer(current_request.flex_request_uri)
 
 
 def current_offer() -> List[FlexPriceOffer]:
@@ -20,7 +26,7 @@ def current_contract() -> List[FlexAssetContract]:
     return dao_manager.contract_api.get_current_contracts()
 
 
-def confirm_current_offer(flex_ratio: float = 1.0,accepted_price:float=0)->List[FlexContract]:
+def confirm_current_offer(flex_ratio: float = 1.0, accepted_price: float = 0) -> List[FlexContract]:
     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
     from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_interactions import \
         post_contract
@@ -45,7 +51,9 @@ def confirm_current_offer(flex_ratio: float = 1.0,accepted_price:float=0)->List[
                                      accepted_price=Literal(o.price_value * (1 + flex_ratio)),
                                      ack_time=Literal(time_utils.xsd_from_ts(ts=ts, tz=POLAND_TZ))
                                      )
-        dao_manager.contract_api.add_contract(contract.rdf_parse(kb_id=kb_id))
+        if dao_manager.contract_api.find_contract(asset_manager_id=asset_manager_id,
+                                                  flex_request_uri=from_n3(o.flex_request_uri).n3()) is None:
+            dao_manager.contract_api.add_contract(contract.rdf_parse(kb_id=kb_id))
         contract_ack.append(contract)
     post_contract(contract_ack=contract_ack)
     return [contract.rdf_parse(kb_id=kb_id) for contract in contract_ack]

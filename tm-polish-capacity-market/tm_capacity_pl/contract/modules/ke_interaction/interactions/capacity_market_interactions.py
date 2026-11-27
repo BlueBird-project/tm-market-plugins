@@ -1,5 +1,6 @@
 import logging
 from threading import Thread
+from time import sleep
 from typing import List
 
 from ke_client import KIHolder
@@ -72,7 +73,14 @@ def _on_flex_offer(kb_id, bindings: List[KEFlexOffer]) -> List:
 @ki.react("price-offer")
 def _on_price_offer(kb_id, bindings: List[KEFlexPriceOffer]) -> List:
     from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import process_price_offer
-    process_price_offer(bindings)
+
+    def _t():
+        # WARNING wait for flex offer - 30 seconds is enough to deal with race condition of messages
+        sleep(30)
+        process_price_offer(bindings)
+
+    t = Thread(target=_t)
+    t.start()
     return []
 
 
