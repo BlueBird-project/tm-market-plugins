@@ -22,7 +22,8 @@
      "contract_uri" character varying(250) NOT NULL,
      "flex_value" double precision NOT NULL,
      "price_value" double precision NOT NULL,
-      "ack_ts"  bigint    ,
+      "ts_date_from"  bigint    ,
+      "ts_date_to"  bigint    ,
       "update_ts"  bigint  NOT NULL,
           CONSTRAINT "${table_prefix}flex_contract_pk" PRIMARY KEY ("contract_uri")
  )
@@ -30,7 +31,7 @@
 
 WITH (oids = false);
 
-CREATE INDEX "${table_prefix}flex_contract_asset_manager_id_ts" ON "${table_prefix}flex_contract" ("asset_manager_id", "ack_ts");
+CREATE INDEX "${table_prefix}flex_contract_asset_manager_id_ts" ON "${table_prefix}flex_contract" ("asset_manager_id", "ts_date_from");
 ALTER TABLE "${table_prefix}flex_contract" ADD FOREIGN KEY ("asset_manager_id") REFERENCES "${table_prefix}asset_manager" ("asset_manager_id") ON DELETE RESTRICT ON UPDATE CASCADE NOT DEFERRABLE;
 
 
