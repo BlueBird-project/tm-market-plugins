@@ -4,7 +4,7 @@ from ke_client import BindingsBase, ki_object, ki_split_uri, SplitURIBase
 from ke_client.utils import time_utils
 from rdflib import URIRef, Literal
 
-from tm_capacity_pl.models.contract import FlexContractACK, FlexContract
+from tm_capacity_pl.models.contract import  FlexContract
 
 
 @ki_object("contract")

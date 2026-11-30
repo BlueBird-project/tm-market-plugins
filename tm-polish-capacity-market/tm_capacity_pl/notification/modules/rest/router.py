@@ -1,4 +1,4 @@
-from typing import Optional, List, Dict, Any
+from typing import List, Any
 
 from fastapi import APIRouter
 from starlette.responses import PlainTextResponse
@@ -31,8 +31,8 @@ async def send_sample_message() -> Any:
     await message_handler(email=email)
 
 
-@router.post("/sample/email",response_class=PlainTextResponse)
-@router.get("/sample/email",response_class=PlainTextResponse)
+@router.post("/sample/email", response_class=PlainTextResponse)
+@router.get("/sample/email", response_class=PlainTextResponse)
 async def send_sample_message() -> Any:
     from tm_capacity_pl.notification.modules.rest import service
     return service.sample_email()

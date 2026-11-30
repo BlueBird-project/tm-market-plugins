@@ -5,7 +5,7 @@ from typing import List, Dict, Optional
 
 from ke_client.utils import time_utils
 
-from tm_capacity_pl.models.contract import ConsumptionPowerDAO, ConsumptionPower, BaselineValue
+from tm_capacity_pl.models.contract import  ConsumptionPower, BaselineValue
 from tm_capacity_pl.models.demand import PowerDemandDAO
 from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
 from tm_capacity_pl.shared import POLAND_TZ

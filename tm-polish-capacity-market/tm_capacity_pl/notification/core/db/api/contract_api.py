@@ -1,7 +1,6 @@
 from abc import abstractmethod
 from typing import List, Optional
 
-from effi_onto_tools.db import TimeSpan
 from effi_onto_tools.db.dao import DAO
 
 from tm_capacity_pl.models.contract import FlexContract, FlexRequest

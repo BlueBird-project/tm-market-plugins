@@ -3,8 +3,7 @@ from effi_onto_tools.db.postgresql.init_db import DBMeta
 
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
 from tm_capacity_pl.notification.core.db.api.contract_api import ContractAPI
-from tm_capacity_pl.notification.core.db.postgresql.api_impl import contract_api_impl ,notification_api_impl
-# from tm_capacity_pl.core.db.postgresql.api_impl import service_log_impl
+from tm_capacity_pl.notification.core.db.postgresql.api_impl import contract_api_impl, notification_api_impl
 
 contract_api: ContractAPI
 notification_api: NotificationAPI
@@ -15,7 +14,7 @@ def init_postgresql(db_meta: DBMeta):
     from effi_onto_tools.db.postgresql import dbconnection
     dbconnection.connection_manager.init(db_meta=db_meta)
 
-    global contract_api,  settings_api,notification_api
+    global contract_api, settings_api, notification_api
     contract_api = contract_api_impl.ContractAPIImpl(db_meta.db_table_prefix)
     notification_api = notification_api_impl.NotificationAPIImpl(db_meta.db_table_prefix)
 

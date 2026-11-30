@@ -1,5 +1,3 @@
-import logging
-from datetime import datetime, timedelta
 from typing import List, Optional
 
 from ke_client import KIHolder
@@ -8,12 +6,10 @@ from ke_client.utils import time_utils
 from rdflib import Literal, URIRef
 
 from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import KEFlexRequest
-from tm_capacity_pl.models.demand import CapacityNotification
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KEFlexContract, \
     KECapacityNotification
 from tm_capacity_pl.shared.ke_interaction.fm_model import FMPntQuery, FMPnt, FMTSResponse, \
     FMTSRequest
-
 from tm_capacity_pl.shared.ke_interaction.ke_model import KETimeIntervalUri
 from tm_capacity_pl.utils import TimeSpan
 

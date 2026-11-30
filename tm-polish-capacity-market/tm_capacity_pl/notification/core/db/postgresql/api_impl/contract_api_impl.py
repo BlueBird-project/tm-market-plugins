@@ -120,8 +120,8 @@ class ContractAPIImpl(ContractAPI):
             return conn.get(q=self.flex_request_query.GET_REQUEST, args={"flex_request_uri": flex_request_uri},
                             obj_type=FlexRequest)
 
-    def list_contracts(self, flex_request_uri: Optional[str] = None, asset_manager_id: Optional[int] = None) -> List[
-        FlexContract]:
+    def list_contracts(self, flex_request_uri: Optional[str] = None, asset_manager_id: Optional[int] = None) \
+            -> List[FlexContract]:
         with ConnectionWrapper() as conn:
             contracts = conn.select(q=self.contract_queries.LIST_CONTRACTS,
                                     args={"ts_date_to": None, "ts_date_from": None,

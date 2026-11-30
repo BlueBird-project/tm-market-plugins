@@ -1,4 +1,3 @@
-
 from effi_onto_tools.utils import DictBaseSettings
 from pydantic import Field
 from pydantic_settings import SettingsConfigDict
@@ -15,10 +14,10 @@ class MarketSettings(DictBaseSettings):
         from tm_capacity_pl.core import app_args
         return super().load(app_args.config_path, "MARKET".lower())
 
-market_settings:MarketSettings
 
-def configure() :
+market_settings: MarketSettings
+
+
+def configure():
     global market_settings
-    market_settings  = MarketSettings.load()
-
-
+    market_settings = MarketSettings.load()

@@ -1,11 +1,11 @@
 import logging
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Callable
 
 from ke_client.utils import time_utils
 from rdflib import Literal, URIRef
 
 from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import KEFlexRequest
-from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager, CapacityNotification
+from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
     KEFlexContract, KECapacityNotification
 from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
@@ -37,8 +37,8 @@ async def calc_power_obligation(notifications: List[CapacityMarketNotification])
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
         request_consumption
     from tm_capacity_pl.notification.modules.market.power_obligation import calc_obligation
-    x: CapacityMarketNotification
-    notifications.sort(key=lambda x: x.start_time)
+    sort_func: Callable[[CapacityMarketNotification], int] = lambda x: x.start_time
+    notifications.sort(key=sort_func)
     current_notification = notifications[0]
     # Todo list work days and return min //max timestamp
     current_consumption = request_consumption(

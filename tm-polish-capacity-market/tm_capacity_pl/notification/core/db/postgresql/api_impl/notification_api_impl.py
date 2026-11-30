@@ -1,10 +1,8 @@
-from abc import abstractmethod
 from typing import List, Optional
-from zoneinfo import ZoneInfo
 
 from effi_onto_tools.db import TimeSpan
-
 from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
+
 from tm_capacity_pl.core.db.postgresql.api_impl import QueryObject
 from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
