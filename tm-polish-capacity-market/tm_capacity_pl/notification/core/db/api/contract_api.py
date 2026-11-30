@@ -21,8 +21,12 @@ class ContractAPI(DAO):
         pass
 
     @abstractmethod
-    def list_contracts(self, request_uri: Optional[str] = None, asset_manager_id: Optional[int] = None) -> List[
-        FlexContract]:
+    def get_request(self, flex_request_uri: str) -> Optional[FlexRequest]:
+        pass
+
+    @abstractmethod
+    def list_contracts(self, request_uri: Optional[str] = None, asset_manager_id: Optional[int] = None) -> \
+            List[FlexContract]:
         pass
 
     @abstractmethod

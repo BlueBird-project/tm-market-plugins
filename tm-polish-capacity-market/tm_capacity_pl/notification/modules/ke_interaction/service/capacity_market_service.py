@@ -2,11 +2,12 @@ import logging
 from typing import List, Dict, Optional
 
 from ke_client.utils import time_utils
-from rdflib import Literal
+from rdflib import Literal, URIRef
 
-from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager
+from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import KEFlexRequest
+from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager, CapacityNotification
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
-    KECapacityNotification, FlexContract
+    KEFlexContract, KECapacityNotification
 from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
 from tm_capacity_pl.shared import POLAND_TZ
 from tm_capacity_pl.utils import TimeSpan
@@ -52,25 +53,24 @@ async def calc_power_obligation(notifications: List[CapacityMarketNotification])
     return power_obligation
 
 
-def init_ke_notification(day_ts: int, demands: List[PowerDemandDAO]):
+def init_ke_notification(day_ts: int, demands: List[PowerDemandDAO]) -> List[KECapacityNotification]:
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
         FlexInstructionUri
-    from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
-        KECapacityNotification
     logging.info("Sending KE notification ")
     ke_notifications: List[KECapacityNotification] = []
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
-    contracts = dao_manager.contract_api.get_current(contract_ack=True)
+    request = dao_manager.contract_api.current_request()
+    if request is None:
+        raise Exception("There is no initialized  flex request")
+    contracts = dao_manager.contract_api.list_contracts(request_uri=request.flex_request_uri)
     for contract in contracts:
         flex_offer_uri = contract.flex_request_uri
-        asset_manager_uri = contract.asset_manager_uri
-        asset_manager_id = dao_manager.contract_api.get_asset_manager(
-            asset_manager_uri=contract.asset_manager_uri).asset_manager_id
+        am = dao_manager.contract_api.get_asset_manager_id(asset_manager_id=contract.asset_manager_id)
+
         for demand in demands:
             if demand is not None:
-                fi = FlexInstructionUri(asset_manager_id=asset_manager_id, ts=day_ts)
-                # TODO: verify timestamp
-                n = KECapacityNotification(asset_manager=asset_manager_uri, flex_instruction=fi.uri_ref,
+                fi = FlexInstructionUri(asset_manager_id=contract.asset_manager_id, ts=day_ts)
+                n = KECapacityNotification(asset_manager=URIRef(am.asset_manager_uri), flex_instruction=fi.uri_ref,
                                            flex_offer=flex_offer_uri,
                                            flex_profile=fi.profile_uri(), power_limit=fi.power_limit_uri(),
                                            ts=Literal(
@@ -90,8 +90,23 @@ async def init_message(notification: CapacityMarketNotification) -> List[KECapac
         return ke_notifications
 
 
-def store_contract(contract: FlexContract):
+def store_contract(contract: KEFlexContract):
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
-    dao_manager.contract_api.add_asset_manager(asset_manager=AssetManager(asset_manager_uri=contract.asset_manager))
 
-    dao_manager.contract_api.add_contract(contract=contract)
+    am = dao_manager.contract_api.get_asset_manager(asset_manager_uri=contract.asset_manager.n3())
+    if am is None:
+        am = dao_manager.contract_api.add_asset_manager(
+            asset_manager=AssetManager(asset_manager_uri=contract.asset_manager))
+    contract_db = dao_manager.contract_api.get_contract(flex_request_uri=contract.flex_request.n3(),
+                                                        asset_manager_id=am.asset_manager_id)
+    if contract_db is None:
+        contract_db = contract.rdf_parse(asset_manager_id=am.asset_manager_id)
+
+        dao_manager.contract_api.add_contract(contract=contract_db)
+    return contract_db
+
+
+def process_flex_request(bindings: List[KEFlexRequest]):
+    from tm_capacity_pl.contract.core.db.postgresql import dao_manager
+    for request in bindings:
+        dao_manager.contract_api.add_request(request=request.parse_rdf())

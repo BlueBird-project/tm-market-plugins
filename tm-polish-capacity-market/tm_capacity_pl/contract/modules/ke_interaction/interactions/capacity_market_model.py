@@ -36,12 +36,11 @@ class BaselineDateRequest(BindingsBase):
 
 @ki_object("baseline-request")
 class BaselineDateResponse(BaselineDateRequest):
-    baseline_ts_uri:URIRef
+    baseline_ts_uri: URIRef
     ts_uri: URIRef
     day_interval_uri: URIRef
     ts_day_from: Literal
     ts_day_to: Literal
-
 
     @property
     def from_ts(self) -> int:
@@ -68,7 +67,7 @@ class BaselineDateResponse(BaselineDateRequest):
 #         return time_utils.xsd_to_ts(self.ts_day_to)
 
 
-@ki_object("baseline",allow_partial=True)
+@ki_object("baseline", allow_partial=True)
 class BaselineRequest(BindingsBase):
     ts_uri: URIRef
     asset_manager: URIRef
@@ -85,7 +84,7 @@ class BaselineRequest(BindingsBase):
         return self.convert_value(self.value, float)
 
 
-@ki_object("baseline-response" )
+@ki_object("baseline-response")
 class Baseline(BindingsBase):
     ts_uri: URIRef
     dp_baseline: URIRef
@@ -124,6 +123,13 @@ class KEFlexRequest(BindingsBase):
                              ts_date_from=Literal(time_utils.xsd_from_ts(request.ts_from, tz=POLAND_TZ)),
                              ts_date_to=Literal(time_utils.xsd_from_ts(request.ts_to, tz=POLAND_TZ)))
 
+    def parse_rdf(self) -> FlexRequest:
+        return FlexRequest(flex_request_uri=self.flex_request.n3(),
+                           offer_period_uri=self.offer_period.n3(),
+                           create_ts=time_utils.xsd_to_ts(self.ts),
+                           ts_from=time_utils.xsd_to_ts(self.ts_date_from),
+                           ts_to=time_utils.xsd_to_ts(self.ts_date_to))
+
 
 @ki_split_uri(uri_template="/flex_request/${ts}")
 class FlexRequestUri(SplitURIBase):
@@ -142,8 +148,8 @@ class KEFlexOffer(BindingsBase):
     flex_offer: URIRef
     asset_manager: URIRef
     flex_profile: URIRef
-    profile_price: Optional[URIRef]=None
-    price: OptionalLiteral=None
+    profile_price: Optional[URIRef] = None
+    price: OptionalLiteral = None
     dp: URIRef
     ts: Literal
     dpr: URIRef
@@ -164,12 +170,13 @@ class KEFlexOffer(BindingsBase):
         if self.price is None:
             flex_price = 0.0
         else:
-            flex_price=self.convert_value(self.price, float)
+            flex_price = self.convert_value(self.price, float)
         return FlexOffer(
             flex_request_uri=self.flex_request.n3(), asset_manager_uri=self.asset_manager.n3(),
             flex_profile_uri=self.flex_profile.n3(), profile_price_uri=self.profile_price.n3(),
             flex_price=flex_price,
             ts=time_utils.xsd_to_ts(self.ts), flex_value=self.convert_value(self.value, float))
+
 
 #
 # @ki_object("price-offer")
@@ -213,8 +220,8 @@ class KEFlexPriceOffer(BindingsBase):
     flex_offer: URIRef
     flex_profile: URIRef
     asset_manager: URIRef
-    profile_price: Optional[URIRef]=None
-    price: OptionalLiteral=None
+    profile_price: Optional[URIRef] = None
+    price: OptionalLiteral = None
     flex_dp: URIRef
     flex_dpr: URIRef
     ts: Literal
@@ -245,8 +252,8 @@ class KEFlexPriceOffer(BindingsBase):
 
 @ki_split_uri(uri_template="baseline/${ts_from}/${ts_to}")
 class BaselineUri(SplitURIBase):
-    ts_from :int
-    ts_to :int
+    ts_from: int
+    ts_to: int
 
 
 @ki_split_uri(uri_template="flex_request/${ts}")
