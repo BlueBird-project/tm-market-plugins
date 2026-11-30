@@ -12,6 +12,18 @@
  )
  WITH (oids = false);
 
+ DROP TABLE IF EXISTS "${table_prefix}flex_request";
+CREATE TABLE "${table_prefix}flex_request" (
+    flex_request_uri VARCHAR(250) PRIMARY KEY,
+    offer_period_uri VARCHAR(250) NOT NULL,
+    create_ts BIGINT NOT NULL,
+    ts_from BIGINT NOT NULL,
+    ts_to BIGINT NOT NULL
+);
+CREATE UNIQUE INDEX "${table_prefix}flex_request_create_ts"
+    ON "${table_prefix}flex_request" (create_ts);
+
+
  DROP TABLE IF EXISTS "${table_prefix}flex_contract";
 
 --     "market_uri" character varying(250) NOT NULL,
@@ -25,14 +37,15 @@
       "ts_date_from"  bigint    ,
       "ts_date_to"  bigint    ,
       "update_ts"  bigint  NOT NULL,
-          CONSTRAINT "${table_prefix}flex_contract_pk" PRIMARY KEY ("contract_uri")
+          CONSTRAINT "${table_prefix}flex_contract_pk" PRIMARY KEY ("contract_uri"),
+                  CONSTRAINT "${table_prefix}fk_flex_contract_flex_request" FOREIGN KEY (flex_request_uri)
+                  REFERENCES "${table_prefix}flex_request" (flex_request_uri)
  )
-
-
 WITH (oids = false);
 
 CREATE INDEX "${table_prefix}flex_contract_asset_manager_id_ts" ON "${table_prefix}flex_contract" ("asset_manager_id", "ts_date_from");
 ALTER TABLE "${table_prefix}flex_contract" ADD FOREIGN KEY ("asset_manager_id") REFERENCES "${table_prefix}asset_manager" ("asset_manager_id") ON DELETE RESTRICT ON UPDATE CASCADE NOT DEFERRABLE;
+
 
 
  DROP TABLE IF EXISTS "${table_prefix}market_notification";

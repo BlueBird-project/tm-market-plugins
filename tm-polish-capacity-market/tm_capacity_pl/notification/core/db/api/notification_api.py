@@ -4,7 +4,7 @@ from typing import List, Optional
 from effi_onto_tools.db import TimeSpan
 from effi_onto_tools.db.dao import DAO
 
-from tm_capacity_pl.models.demand import MarketNotificationEntity, KECapacityNotification
+from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
 
 
 class NotificationAPI(DAO):
@@ -28,9 +28,9 @@ class NotificationAPI(DAO):
         pass
 
     @abstractmethod
-    def add_ke_notification(self, ke_notification: KECapacityNotification) -> KECapacityNotification:
+    def add_ke_notification(self, ke_notification: CapacityNotification) -> CapacityNotification:
         pass
 
     @abstractmethod
-    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[KECapacityNotification]:
+    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[CapacityNotification]:
         pass

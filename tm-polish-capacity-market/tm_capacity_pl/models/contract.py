@@ -51,10 +51,22 @@ class FlexPriceOffer:
 
 
 @dataclass
-class FlexContract:
+class FlexContractACK:
     contract_uri: str
     flex_request_uri: str
     ack_ts: int
+    asset_manager_id: int
+    flex_value: Optional[int] = None
+    price_value: Optional[float] = None
+    update_ts: Optional[int] = None
+
+
+@dataclass
+class FlexContract:
+    contract_uri: str
+    flex_request_uri: str
+    ts_date_to: int
+    ts_date_from: int
     asset_manager_id: int
     flex_value: Optional[int] = None
     price_value: Optional[float] = None

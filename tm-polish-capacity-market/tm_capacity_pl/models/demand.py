@@ -67,7 +67,7 @@ class MarketNotificationEntity:
 
 
 @dataclass
-class KECapacityNotification:
+class CapacityNotification:
     asset_manager_id: int
     flex_instruction_uri: str
     flex_offer_uri: str
