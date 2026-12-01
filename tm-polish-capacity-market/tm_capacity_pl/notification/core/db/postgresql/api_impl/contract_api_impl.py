@@ -57,8 +57,10 @@ class FlexContractQueries(QueryObject):
    ${table_alias}."ts_date_from",  ${table_alias}."ts_date_to",${table_alias}."update_ts"  """
 
     LIST_CONTRACTS = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}     
-        WHERE COALESCE (  ${table_alias}.ts_date_to > :ts_from, TRUE ) AND 
-         COALESCE (  ${table_alias}.ts_date_from < :ts_to, TRUE )
+        JOIN "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" as _fr 
+        ON ${table_alias}.flex_request_uri= _fr.flex_request_uri
+        WHERE COALESCE (   _fr.ts_from > :ts_from, TRUE ) AND 
+         COALESCE (   _fr.ts_to < :ts_to, TRUE )
          AND COALESCE (${table_alias}."flex_request_uri"=:flex_request_uri, TRUE) 
            AND COALESCE ( ${table_alias}."asset_manager_id" =:asset_manager_id,TRUE)   """
     GET_CONTRACT = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}     
@@ -124,8 +126,16 @@ class ContractAPIImpl(ContractAPI):
             -> List[FlexContract]:
         with ConnectionWrapper() as conn:
             contracts = conn.select(q=self.contract_queries.LIST_CONTRACTS,
-                                    args={"ts_date_to": None, "ts_date_from": None,
+                                    args={"ts_to": None, "ts_from": None,
                                           "flex_request_uri": flex_request_uri, "asset_manager_id": None},
+                                    obj_type=FlexContract)
+            return contracts
+
+    def find_contracts(self, ts_to: int, ts_from: int) -> List[FlexContract]:
+        with ConnectionWrapper() as conn:
+            contracts = conn.select(q=self.contract_queries.LIST_CONTRACTS,
+                                    args={"ts_to": ts_to, "ts_from": ts_from,
+                                          "flex_request_uri": None, "asset_manager_id": None},
                                     obj_type=FlexContract)
             return contracts
 

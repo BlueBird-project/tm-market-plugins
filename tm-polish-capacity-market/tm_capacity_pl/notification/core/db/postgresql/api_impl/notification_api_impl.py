@@ -4,8 +4,9 @@ from effi_onto_tools.db import TimeSpan
 from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 
 from tm_capacity_pl.core.db.postgresql.api_impl import QueryObject
-from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
+from tm_capacity_pl.models.demand import MarketNotificationEntity
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
+from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KECapacityNotification
 
 
 class KeNotificationQueries(QueryObject):
@@ -70,15 +71,16 @@ class NotificationAPIImpl(NotificationAPI):
             notification.notification_id = notification_id
             return notification
 
-    def add_ke_notification(self, ke_notification: CapacityNotification) -> CapacityNotification:
+    def add_ke_notification(self, ke_notification: KECapacityNotification) -> KECapacityNotification:
+        # TODO: consider on concflict
         with ConnectionWrapper() as conn:
             update_ts = conn.insert(q=self.queries.INSERT, args=vars(ke_notification),
                                     return_id_col=["update_ts"])
             ke_notification.update_ts = update_ts
             return ke_notification
 
-    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[CapacityNotification]:
+    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[KECapacityNotification]:
         with ConnectionWrapper() as conn:
             notifications = conn.select(q=self.queries.LIST, args={"ts_from": ts.ts_from, "ts_to": ts.ts_to},
-                                        obj_type=CapacityNotification)
+                                        obj_type=KECapacityNotification)
             return notifications

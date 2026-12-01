@@ -5,9 +5,9 @@ from ke_client.ki_model import KIPostResponse, KIAskResponse
 from ke_client.utils import time_utils
 from rdflib import Literal, URIRef
 
-from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import KEFlexRequest
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KEFlexContract, \
     KECapacityNotification
+from tm_capacity_pl.shared.ke_interaction.contract import KEFlexRequest
 from tm_capacity_pl.shared.ke_interaction.fm_model import FMPntQuery, FMPnt, FMTSResponse, \
     FMTSRequest
 from tm_capacity_pl.shared.ke_interaction.ke_model import KETimeIntervalUri
@@ -103,7 +103,9 @@ def _post_notification(notifications: List[KECapacityNotification]):
 @ki.answer("flex-demand")
 def _post_notification(ki_id, bindings) -> List[KECapacityNotification]:
     # todo filter current demands by asset
-    return []
+    from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import get_current_demands
+
+    return get_current_demands()
 
 
 @ki.react("flex-request")

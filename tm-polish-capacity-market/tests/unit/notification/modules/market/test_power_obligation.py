@@ -17,7 +17,7 @@ def test_calc_obligation():
         if i != 11:
             assert d is None
         else:
-            assert d.max_power == 8.785
+            assert d.reference_power == 8.785
             assert d.demand_start == 11
             assert d.demand_end == 12
         # else:
@@ -38,7 +38,7 @@ def test_calc_obligation_sim():
         if i < 7 or i > 21:
             assert d is None
         else:
-            assert round_math(d.max_power, 3) == assert_max_power[i - 7]
+            assert round_math(d.reference_power, 3) == assert_max_power[i - 7]
             assert d.demand_start == i
             assert d.demand_end == i + 1
     # TODO: do asserts

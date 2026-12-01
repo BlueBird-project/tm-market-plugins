@@ -7,7 +7,7 @@ from tm_capacity_pl.shared.baseline import baseline_requirements
 from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import *
 from tm_capacity_pl.models.contract import ConsumptionPowerDAO, FlexAssetContract
 from tm_capacity_pl.shared import POLAND_TZ
-from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery, KEFlexContract
+from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery,  KEFlexRequest
 from tm_capacity_pl.shared.ke_interaction.ke_model import KETimeIntervalUri
 from tm_capacity_pl.utils import TimeSpan, str_to_uri
 
@@ -18,13 +18,13 @@ def get_flex_request(kb_id):
     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
     request = dao_manager.contract_api.current_request()
     if request is not None:
-        return [KEFlexRequest.init(request=request)]
+        return [KEFlexRequest.init(market_uri= URIRef(market_settings.uri),request=request)]
     else:
         # TODO: remove sample request
         flex_uri = FlexRequestUri(ts=0, prefix=kb_id)
         ts_from = int(datetime.now().timestamp() * 1000)
         ts_to = int(datetime.fromtimestamp(datetime.now().timestamp() + 3600 * 24 * 30).timestamp() * 1000)
-        return [KEFlexRequest(flex_request=flex_uri.uri_ref, offer_period=flex_uri.append_ref("interval"),
+        return [KEFlexRequest(market_uri= URIRef(market_settings.uri),flex_request=flex_uri.uri_ref, offer_period=flex_uri.append_ref("interval"),
                               ts=time_utils.xsd_from_ts(ts=0, tz=POLAND_TZ),
                               ts_date_from=time_utils.xsd_from_ts(ts=ts_from, tz=POLAND_TZ),
                               ts_date_to=time_utils.xsd_from_ts(ts=ts_to, tz=POLAND_TZ), )]
@@ -106,7 +106,7 @@ def get_contract(kb_id, asset_uri: URIRef):
 
     ts_from = int(datetime.now().timestamp() * 1000)
     ts_to = int(datetime.fromtimestamp(datetime.now().timestamp() + 3600 * 24 * 120).timestamp() * 1000)
-    return [KEFlexContract(flex_request=flex_uri.uri_ref, contract=fc_uri.uri_ref,
+    return [KEFlexContract( flex_request=flex_uri.uri_ref, contract=fc_uri.uri_ref,
                            asset_manager=asset_uri,
                            flex_dp=fc_uri.append_ref("flex_dp"), cost_dp=fc_uri.append_ref("cost_dp"),
                            flex_dpr=fc_uri.append_ref("flex_dpr"), cost_dpr=fc_uri.append_ref("cost_dpr"),

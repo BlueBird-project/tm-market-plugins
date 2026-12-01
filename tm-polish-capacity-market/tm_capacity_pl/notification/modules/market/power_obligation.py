@@ -54,6 +54,13 @@ def dt_key(dt: datetime):
 
 def calc_obligation(notification: List[CapacityMarketNotification], power_history: List[ConsumptionPower],
                     contracted_capacity: float = 0) -> Dict[int, List[Optional[PowerDemandDAO]]]:
+    """
+
+    :param notification: notification list for one date
+    :param power_history:
+    :param contracted_capacity:
+    :return:
+    """
     notification_grouped: Dict[int, NotificationList] = defaultdict(NotificationList)
     power_history_grouped: Dict[int, PowerList] = defaultdict(PowerList)
     baseline_grouped: Dict[int, List[BaselineValue]] = defaultdict(list)
@@ -116,12 +123,12 @@ def calc_obligation(notification: List[CapacityMarketNotification], power_histor
                     correction = min(0.2 * ref_v.baseline_value, correction)
                 else:
                     correction = -1 * min(0.2 * ref_v.baseline_value, abs(correction))
-                max_power = ref_v.baseline_value + correction - contracted_capacity
+                reference_power = ref_v.baseline_value + correction - contracted_capacity
                 demand_grouped[d][n.start_time] = PowerDemandDAO(ts=time_utils.to_timestamp(n.dt),
                                                                  demand_start=n.start_time,
                                                                  demand_end=n.start_time + 1,
                                                                  capacity_obligation_ratio=n.ratio,
-                                                                 max_power=max_power,
+                                                                 reference_power=reference_power,
                                                                  contracted_capacity=contracted_capacity)
         else:
             for k in range(7, 22):
@@ -131,13 +138,13 @@ def calc_obligation(notification: List[CapacityMarketNotification], power_histor
                     correction = min(0.2 * ref_v.baseline_value, correction)
                 else:
                     correction = -1 * min(0.2 * ref_v.baseline_value, abs(correction))
-                max_power = ref_v.baseline_value + correction - contracted_capacity
+                reference_power = ref_v.baseline_value + correction - contracted_capacity
                 demand_grouped[d][k] = PowerDemandDAO(
                     ts=time_utils.to_timestamp(time_utils.from_timestamp(d).replace(hour=k, tzinfo=POLAND_TZ)),
                     demand_start=k,
                     demand_end=k + 1,
                     capacity_obligation_ratio=1.0,
-                    max_power=max_power,
+                    reference_power=reference_power,
                     contracted_capacity=contracted_capacity)
 
     return demand_grouped

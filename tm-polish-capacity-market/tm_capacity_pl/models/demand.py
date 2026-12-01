@@ -21,8 +21,12 @@ class PowerDemandDAO:
     demand_end: int
     capacity_obligation_ratio: float
     contracted_capacity: float
-    max_power: float
+    reference_power: float
     update_time: Optional[int] = None
+
+    @property
+    def max_power(self) -> float:
+        return self.reference_power - (self.contracted_capacity * self.capacity_obligation_ratio)
 
     @property
     def demand_start_ts_ms(self):

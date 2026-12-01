@@ -7,9 +7,9 @@ from ke_client import KIHolder
 from ke_client.ki_model import KIPostResponse
 
 from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import MarketPrice, \
-    BaselineRequest, Baseline, BaselineDateResponse, BaselineDateRequest, KEFlexRequest, KEFlexOffer, \
-    KEFlexPriceOffer
-from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery, KEFlexContractACK, KEFlexContract
+    BaselineRequest, Baseline, BaselineDateResponse, BaselineDateRequest, KEFlexOffer, \
+    KEFlexPriceOffer, KEFlexContract
+from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery, KEFlexContractACK ,   KEFlexRequest
 
 ki = KIHolder()
 
