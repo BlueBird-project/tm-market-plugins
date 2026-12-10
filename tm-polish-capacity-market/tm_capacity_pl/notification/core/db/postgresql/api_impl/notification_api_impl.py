@@ -32,8 +32,10 @@ class MarketNotificationQueries(QueryObject):
     ${table_alias}."date"  ,${table_alias}."isp"  ,   ${table_alias}."ts" ,   ${table_alias}."ratio"     """
     LIST = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}  WHERE
      COALESCE(ts >= :ts_from, TRUE) and COALESCE(ts <= :ts_to, TRUE) order by ts ASC ,isp ASC     """
-    GET_BY_DATE = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE
+    FIND_BY_DATE = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE
         date = :date"""
+    GET_BY_DATE = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE
+        date = :date and isp = :isp"""
     GET_CURRENT_DATE = """SELECT  ${table_alias}."date"  FROM "${table_prefix}${table_name}" as ${table_alias} WHERE
         ts = (SELECT  max("ts") FROM "${table_prefix}${table_name}") """
 
@@ -53,16 +55,22 @@ class NotificationAPIImpl(NotificationAPI):
                                         obj_type=MarketNotificationEntity)
             return notifications
 
-    def get_by_date(self, date: str) -> List[MarketNotificationEntity]:
+    def find_by_date(self, date: str) -> List[MarketNotificationEntity]:
         with ConnectionWrapper() as conn:
-            notifications = conn.select(q=self.market_queries.GET_BY_DATE, args={"date": date},
+            notifications = conn.select(q=self.market_queries.FIND_BY_DATE, args={"date": date},
                                         obj_type=MarketNotificationEntity)
             return notifications
+
+    def get_by_date(self, date: str, isp: int) -> List[MarketNotificationEntity]:
+        with ConnectionWrapper() as conn:
+            notification = conn.get(q=self.market_queries.GET_BY_DATE, args={"date": date, "isp": isp},
+                                        obj_type=MarketNotificationEntity)
+            return notification
 
     def get_current(self, ) -> List[MarketNotificationEntity]:
         with ConnectionWrapper() as conn:
             max_date = conn.get(q=self.market_queries.GET_CURRENT_DATE, args={}, obj_type=MarketNotificationEntity)
-            return self.get_by_date(date=max_date)
+            return self.find_by_date(date=max_date)
 
     def add(self, notification: MarketNotificationEntity) -> MarketNotificationEntity:
         with ConnectionWrapper() as conn:

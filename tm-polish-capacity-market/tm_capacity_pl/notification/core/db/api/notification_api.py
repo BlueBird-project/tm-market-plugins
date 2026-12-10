@@ -17,7 +17,11 @@ class NotificationAPI(DAO):
         pass
 
     @abstractmethod
-    def get_by_date(self, date: str) -> List[MarketNotificationEntity]:
+    def find_by_date(self, date: str) -> List[MarketNotificationEntity]:
+        pass
+
+    @abstractmethod
+    def get_by_date(self, date: str, isp: int) -> Optional[MarketNotificationEntity]:
         pass
 
     @abstractmethod

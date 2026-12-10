@@ -77,7 +77,7 @@ class KEFlexRequest(BindingsBase):
 
     @staticmethod
     def init(market_uri: URIRef, request: FlexRequest) -> 'KEFlexRequest':
-        return KEFlexRequest(market_uri=market_uri, flex_request=from_n3(request.flex_request_uri),
+        return KEFlexRequest(market=market_uri, flex_request=from_n3(request.flex_request_uri),
                              offer_period=from_n3(request.offer_period_uri),
                              ts=Literal(time_utils.xsd_from_ts(request.create_ts, tz=POLAND_TZ)),
                              ts_date_from=Literal(time_utils.xsd_from_ts(request.ts_from, tz=POLAND_TZ)),

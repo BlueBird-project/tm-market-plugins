@@ -32,13 +32,14 @@ def _ask_contract() -> List[KEFlexContract]:
     return []
 
 
-def get_contract() -> Optional[KEFlexContract]:
+def get_contract() -> List[KEFlexContract]:
     resp: KIAskResponse = _ask_contract()
     if len(resp.binding_set) > 1:
+        # TODO: decide how many contracts can be handled by this service
         raise ValueError("Invalid amount of contracts, only one contract can be used at same time")
     if len(resp.binding_set) == 0:
-        return None
-    return KEFlexContract(**resp.binding_set[0])
+        return []
+    return [KEFlexContract(**b) for b in resp.binding_set]
 
 
 # endregion
@@ -57,6 +58,8 @@ def _request_data(ts_uris: List[FMPntQuery]):
 def _request_consumption_ts(ts_uris: List[str]) -> List[FMPnt]:
     ts_uri_refs = [FMPntQuery(ts_uri=URIRef(ts_uri)) for ts_uri in ts_uris]
     bindings: KIAskResponse = _request_data(ts_uris=ts_uri_refs)
+    if len(bindings.binding_set) == 0:
+        print(f"empty timeseries :{ts_uris}")
     return [FMPnt(**b) for b in bindings.binding_set]
 
 
@@ -85,6 +88,7 @@ def request_consumption(ts: TimeSpan) -> List[FMPnt]:
     accu: List[FMPnt] = []
     for uri in ts_info:
         ts = _request_consumption_ts(ts_uris=[uri.ts_uri])
+        print(f"{uri.ts_uri}:{uri.ts_date_from}-{uri.ts_date_to} {len(ts)}")
         # logging.info(f"received flexibility timeseries , length: {len(ts)} , for {uri.ts_uri}")
         accu += ts
     accu.sort(key=lambda x: x.ts_ms)
@@ -101,7 +105,7 @@ def _post_notification(notifications: List[KECapacityNotification]):
 
 
 @ki.answer("flex-demand")
-def _post_notification(ki_id, bindings) -> List[KECapacityNotification]:
+def _on_flex_demand(ki_id, bindings) -> List[KECapacityNotification]:
     # todo filter current demands by asset
     from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import get_current_demands
 

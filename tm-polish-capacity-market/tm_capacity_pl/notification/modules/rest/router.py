@@ -3,17 +3,24 @@ from typing import List, Any
 from fastapi import APIRouter
 from starlette.responses import PlainTextResponse
 
+from tm_capacity_pl.models.contract import FlexRequest
+
 router = APIRouter(prefix="/notification")
 
 
 @router.post("/init")
 @router.get("/init")  # remove GET: TODO:
-async def init_sample_message() -> List:
+async def init_sample_ke_message() -> List:
     from tm_capacity_pl.notification.modules.rest import service
     return await service.sample_notification()
 
+@router.post("/sample/email",description="Initialize sample email without and processing", response_class=PlainTextResponse)
+@router.get("/sample/email",description="Initialize sample email without and processing", response_class=PlainTextResponse)
+async def init_sample_email() -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.sample_email()
 
-@router.post("/send")
+@router.post("/send", description="Init and send")
 @router.get("/send")  # remove GET: TODO:
 async def send_sample_message() -> Any:
     # TODO start contract background job
@@ -21,9 +28,9 @@ async def send_sample_message() -> Any:
     return await service.post_sample_notification()
 
 
-@router.post("/start_sample")
+@router.post("/start_sample",description="Initialize whole notification process - init email and store notifications")
 @router.get("/start_sample")  # remove GET: TODO:
-async def send_sample_message() -> Any:
+async def start_notification_process() -> Any:
     # TODO start contract background job
     from tm_capacity_pl.notification.modules.rest import service
     email = service.sample_email()
@@ -31,8 +38,34 @@ async def send_sample_message() -> Any:
     await message_handler(email=email)
 
 
-@router.post("/sample/email", response_class=PlainTextResponse)
-@router.get("/sample/email", response_class=PlainTextResponse)
-async def send_sample_message() -> Any:
+
+
+@router.get("/current_notification")
+async def current_notification() -> Any:
     from tm_capacity_pl.notification.modules.rest import service
-    return service.sample_email()
+    return service.get_current_notification()
+
+
+@router.post("/send_current_notifications")
+async def send_current_notifications() -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.send_current_notifications()
+
+
+
+@router.get("/current_request")
+async def current_request() -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.current_request()
+
+
+@router.get("/scan_contract")
+async def scan_contract() -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.scan_contract()
+
+
+@router.get("/list_contracts")
+async def list_contracts(request_uri:str) -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.list_contracts(flex_request_uri=request_uri)
