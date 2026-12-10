@@ -8,7 +8,8 @@
      "asset_manager_id" bigint DEFAULT nextval('${table_prefix}asset_manager_id_seq') NOT NULL,
      "asset_manager_uri" character varying(250) NOT NULL,
 
-     CONSTRAINT "${table_prefix}asset_manager_pk" PRIMARY KEY ("asset_manager_id")
+     CONSTRAINT "${table_prefix}asset_manager_pk" PRIMARY KEY ("asset_manager_id"),
+       CONSTRAINT "${table_prefix}asset_manager_unique"    UNIQUE ("asset_manager_uri")
  )
  WITH (oids = false);
 
@@ -60,7 +61,9 @@ ALTER TABLE "${table_prefix}flex_contract" ADD FOREIGN KEY ("asset_manager_id") 
      "isp"  int NOT NULL,
      "ts"  bigint NOT NULL,
 
-      CONSTRAINT "${table_prefix}market_notification_k" PRIMARY KEY ("notification_id")
+      CONSTRAINT "${table_prefix}market_notification_pkey" PRIMARY KEY ("notification_id"),
+
+    CONSTRAINT "${table_prefix}market_notification_unique_key"    UNIQUE ("date", "isp")
  )
 
 WITH (oids = false);

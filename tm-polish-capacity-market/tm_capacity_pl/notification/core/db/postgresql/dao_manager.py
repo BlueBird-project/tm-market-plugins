@@ -24,7 +24,7 @@ def init_postgresql(db_meta: DBMeta):
 
 
 def init() -> DBMeta:
-    from tm_capacity_pl.contract.core.db.postgresql import api_impl
+    from tm_capacity_pl.notification.core.db.postgresql import api_impl
     db_meta = DBMeta(
         db_version=api_impl.__DB_VERSION__,
         db_version_hashmap=api_impl.__DB_HASH__,

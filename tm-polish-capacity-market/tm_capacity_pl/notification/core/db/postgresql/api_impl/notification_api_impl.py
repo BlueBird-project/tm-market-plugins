@@ -55,7 +55,7 @@ class NotificationAPIImpl(NotificationAPI):
 
     def get_by_date(self, date: str) -> List[MarketNotificationEntity]:
         with ConnectionWrapper() as conn:
-            notifications = conn.select(q=self.market_queries.LIST, args={"date": date},
+            notifications = conn.select(q=self.market_queries.GET_BY_DATE, args={"date": date},
                                         obj_type=MarketNotificationEntity)
             return notifications
 

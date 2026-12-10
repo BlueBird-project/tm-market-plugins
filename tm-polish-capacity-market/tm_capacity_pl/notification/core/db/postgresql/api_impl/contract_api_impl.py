@@ -35,7 +35,7 @@ class FlexRequestQueries(QueryObject):
       FROM "${table_prefix}${table_name}" as ${table_alias}  ) 
     """
     GET_REQUEST = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias} WHERE 
-      ${table_alias}."flex_request_uri" = :flex_request_uri ) 
+      ${table_alias}."flex_request_uri" = :flex_request_uri 
     """
     INSERT_REQUEST = """
     INSERT INTO "${table_prefix}${table_name}" (flex_request_uri, offer_period_uri, create_ts, ts_from, ts_to)
@@ -59,8 +59,8 @@ class FlexContractQueries(QueryObject):
     LIST_CONTRACTS = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}     
         JOIN "${table_prefix}""" + FlexRequestQueries.__TABLE_NAME__ + """" as _fr 
         ON ${table_alias}.flex_request_uri= _fr.flex_request_uri
-        WHERE COALESCE (   _fr.ts_from > :ts_from, TRUE ) AND 
-         COALESCE (   _fr.ts_to < :ts_to, TRUE )
+        WHERE COALESCE (   _fr.ts_from <= :ts_from, TRUE ) AND 
+         COALESCE (   _fr.ts_to >= :ts_to, TRUE )
          AND COALESCE (${table_alias}."flex_request_uri"=:flex_request_uri, TRUE) 
            AND COALESCE ( ${table_alias}."asset_manager_id" =:asset_manager_id,TRUE)   """
     GET_CONTRACT = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}     
@@ -142,14 +142,14 @@ class ContractAPIImpl(ContractAPI):
     def get_contract(self, flex_request_uri: str, asset_manager_id: int) -> Optional[FlexContract]:
         with ConnectionWrapper() as conn:
             contract = conn.get(q=self.contract_queries.LIST_CONTRACTS,
-                                args={"ts_date_to": None, "ts_date_from": None, "flex_request_uri": flex_request_uri,
+                                args={"ts_from": None, "ts_to": None, "flex_request_uri": flex_request_uri,
                                       "asset_manager_id": None},
                                 obj_type=FlexContract)
             return contract
 
     def get_contract_by_uri(self, contract_uri: str) -> Optional[FlexContract]:
         with ConnectionWrapper() as conn:
-            contract = conn.get(q=self.contract_queries.LIST_CONTRACTS,
+            contract = conn.get(q=self.contract_queries.GET_CONTRACT,
                                 args={"contract_uri": contract_uri},
                                 obj_type=FlexContract)
             return contract
@@ -183,7 +183,7 @@ class ContractAPIImpl(ContractAPI):
 
     def get_asset_manager_id(self, asset_manager_id: int, ) -> Optional[AssetManager]:
         with ConnectionWrapper() as conn:
-            return conn.get(q=self.asset_queries.GET_URI, args={"asset_manager_id": asset_manager_id},
+            return conn.get(q=self.asset_queries.GET_ID, args={"asset_manager_id": asset_manager_id},
                             obj_type=AssetManager)
 
     def add_asset_manager(self, asset_manager: AssetManager) -> AssetManager:

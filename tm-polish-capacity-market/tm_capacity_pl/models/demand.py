@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-from capacity_market_utils.model import CapacityMarketNotification
+from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
 
 
 @dataclass
