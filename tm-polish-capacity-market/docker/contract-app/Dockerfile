@@ -32,6 +32,7 @@ RUN apt-get update \
 
 COPY --from=builder /opt/venv /opt/venv
 RUN mkdir app
+RUN mkdir app/tm_capacity_pl
 RUN mkdir app/resources
 COPY --from=builder /ubflex/ontology/imported /app/resources/ontologies
 COPY --from=builder /ubflex/ontology/bluebirdontology/bluebird.ttl /app/resources/ontologies/bluebird.ttl
@@ -48,7 +49,7 @@ COPY --from=builder /ubflex/ke.graph-patterns /app/resources/graph-patterns
 
 WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH"
-COPY /tm_capacity_pl /app
+COPY /tm_capacity_pl /app/tm_capacity_pl
 
 
 
@@ -57,10 +58,10 @@ COPY /tm_capacity_pl /app
 
 
 #ENV KE_KI_CONFIG_PATH="/app/resources/graph-patterns/tm/tm_config.yaml"
-ENV DB_INIT_SCRIPT_LOCATION="/app/resources/deployment/db/pg_init.sql"
+ENV DB_INIT_SCRIPT_LOCATION="/app/resources/db/contract_pg_init.sql"
 ENV APP_LOGGING_CONF_PATH="/app/resources/deployment/logging.ini"
 #ENV APP_USE_SCHEDULER=True
 #ENV APP_USE_REST_API=True
 #ENV APP_USE_KE_API=True
 EXPOSE 8080
-CMD ["python", "./contract/manage.py","-c" ,"/config/config.yaml"  ]
+CMD ["/opt/venv/bin/python", "-m","tm_capacity_pl.contract.manage","-c" ,"/config/config.yaml"  ]

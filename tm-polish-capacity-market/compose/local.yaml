@@ -1,9 +1,9 @@
 
 services:
-  cm-service:
+  cm-contract-service:
     extends:
       file: base.yaml
-      service: cm-service
+      service: cm-contract-service
     ports:
       - "9090:8080"
     depends_on:
@@ -14,8 +14,22 @@ services:
         required: true # default
       - path: "./../resources/env/.env.contract"
         required: true # default
-    environment:
-      - KE_REST_ENDPOINT=http://tm-ke-service:8280/rest/
+    networks:
+      - tm-net
+  cm-notification-service:
+    extends:
+      file: base.yaml
+      service: cm-notification-service
+    ports:
+      - "9090:8080"
+    depends_on:
+      - tm-db
+      - tm-ke-service
+    env_file:
+      - path: "./../resources/.env"
+        required: true # default
+      - path: "./../resources/env/.env.notification"
+        required: true #
     networks:
       - tm-net
 

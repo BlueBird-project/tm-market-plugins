@@ -23,10 +23,10 @@ db:
   db_schema_name: "public"
   db_init: false
 ke:
-  ki_config_path: "/app/resources/graph-patterns/capacity_market/pl/capacity_market.yaml"
+  ki_config_path: "/tm_capacity_pl/resources/graph-patterns/capacity_market/pl/capacity_market.yaml"
   ki_vars:
     DAY_DURATION: '"PT1440M"^^xsd:duration'
     ISP_UNIT: '"PT15M"^^xsd:duration'
   extension_ontology_files:
-    - "/app/resources/ontologies/bluebird.ttl"
-    - "/app/resources/ontologies/resources.ttl"
+    - "/tm_capacity_pl/resources/ontologies/bluebird.ttl"
+    - "/tm_capacity_pl/resources/ontologies/resources.ttl"
