@@ -3,8 +3,11 @@ from typing import Optional
 from ke_client import BindingsBase, ki_object, ki_split_uri, SplitURIBase
 from ke_client.utils import time_utils
 from rdflib import URIRef, Literal
+from rdflib.util import from_n3
 
-from tm_capacity_pl.models.contract import  FlexContract
+from tm_capacity_pl.models.contract import FlexContract
+from tm_capacity_pl.models.demand import CapacityNotification
+from tm_capacity_pl.shared import POLAND_TZ
 
 
 @ki_object("contract")
@@ -100,6 +103,27 @@ class KECapacityNotification(BindingsBase):
     ts: Literal
     max_consumption: URIRef
     max_consumption_value: Literal
+
+    @staticmethod
+    def init(asset_manager: URIRef, notification: CapacityNotification) -> 'KECapacityNotification':
+        return KECapacityNotification(asset_manager=asset_manager,
+                                      flex_request=from_n3(notification.flex_request_uri),
+                                      flex_instruction=from_n3(notification.flex_instruction_uri),
+                                      flex_profile=from_n3(notification.flex_profile_uri),
+                                      ts=Literal(time_utils.xsd_from_ts(notification.ts, tz=POLAND_TZ)),
+                                      power_limit=from_n3(notification.power_limit_uri),
+                                      max_consumption=from_n3(notification.max_consumption_uri),
+                                      max_consumption_value=Literal(notification.max_consumption_value))
+
+    def parse_rdf(self, asset_manager_id: int) -> CapacityNotification:
+        return CapacityNotification(asset_manager_id=asset_manager_id,
+                                    flex_request_uri=self.flex_request.n3(),
+                                    flex_instruction_uri=self.flex_instruction.n3(),
+                                    flex_profile_uri=self.flex_profile.n3(),
+                                    power_limit_uri=self.power_limit.n3(),
+                                    max_consumption_uri=self.max_consumption.n3(),
+                                    max_consumption_value=self.convert_value(self.max_consumption, float),
+                                    ts=time_utils.xsd_to_ts(self.ts))
 
 
 @ki_split_uri(uri_template="/demand/${ts}/${asset_manager_id}")

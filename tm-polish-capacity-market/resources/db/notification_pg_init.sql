@@ -71,7 +71,7 @@ WITH (oids = false);
 CREATE TABLE "${table_prefix}ke_notification" (
     "asset_manager_id" BIGINT NOT NULL,
     "flex_instruction_uri" VARCHAR(250) NOT NULL,
-    "flex_offer_uri" VARCHAR(250) NOT NULL,
+    "flex_request_uri" VARCHAR(250) NOT NULL,
     "flex_profile_uri" VARCHAR(250) NOT NULL,
     "power_limit_uri" VARCHAR(250) NOT NULL,
     "ts" BIGINT NOT NULL,

@@ -27,7 +27,7 @@ def get_args() -> AppArgs:
     parser = argparse.ArgumentParser()
     # parser.add_argument('-d', '--debug', help='enable debug logs', action='store_true')
     parser.add_argument('-c', '--config-path', help='YAML config path', default='./resources/config.yaml')
-    parser.add_argument('--env', help='env path', default='.env')
+    parser.add_argument('--env', help='env path', default='/env/.env')
     # parser.add_argument('--hash-pg-schema', help='generate db hash', default=False, action='store_true')
     parsed_args = parser.parse_args()
     return AppArgs(args=parsed_args.__dict__)

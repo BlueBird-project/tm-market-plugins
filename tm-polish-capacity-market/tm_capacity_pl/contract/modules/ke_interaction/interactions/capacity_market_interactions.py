@@ -9,21 +9,21 @@ from ke_client.ki_model import KIPostResponse
 from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import MarketPrice, \
     BaselineRequest, Baseline, BaselineDateResponse, BaselineDateRequest, KEFlexOffer, \
     KEFlexPriceOffer, KEFlexContract
-from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery, KEFlexContractACK ,   KEFlexRequest
+from tm_capacity_pl.shared.ke_interaction.contract import KEFlexContractQuery, KEFlexContractACK, KEFlexRequest
 
 ki = KIHolder()
 
 
 @ki.post("flex-request")
 def _post_flex_request() -> List[KEFlexRequest]:
-    from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_flex_request
-    return get_flex_request(kb_id=ki.get_kb_id())
+    from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_current_flex_request
+    return get_current_flex_request(kb_id=ki.get_kb_id())
 
 
 @ki.answer("flex-request")
 def _get_flex_request(kb_id: str, bindings: List) -> List[KEFlexRequest]:
-    from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_flex_request
-    return get_flex_request(kb_id=ki.get_kb_id())
+    from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_current_flex_request
+    return get_current_flex_request(kb_id=ki.get_kb_id())
 
 
 @ki.answer("baseline-request")

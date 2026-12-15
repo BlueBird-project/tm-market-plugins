@@ -6,13 +6,14 @@ from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_ma
 from tm_capacity_pl.shared import POLAND_TZ
 
 
-async def sample_notification() -> List[KECapacityNotification]:
+async def sample_notification(hour: int, ratio=0.55) -> List[KECapacityNotification]:
     from tm_capacity_pl.notification.modules.market.message_parser import process_message
     from tm_capacity_pl.notification.modules.market.message_generator import init_message
     from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import init_notifications
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
-    cur_dt = datetime.datetime.now(tz=POLAND_TZ)
-    email = init_message(day=cur_dt.day, month=cur_dt.month, year=cur_dt.year, time_from=17, time_to=18, ratio=0.555)
+    cur_dt = datetime.datetime.now(tz=POLAND_TZ) + datetime.timedelta(days=1, )
+    email = init_message(day=cur_dt.day, month=cur_dt.month, year=cur_dt.year, time_from=hour, time_to=hour + 1,
+                         ratio=ratio)
     current_notification = process_message(email=email)
     notification_entities = dao_manager.notification_api.find_by_date(date=current_notification.date)
     notifications = [ne.convert_to_notification(tz_info=POLAND_TZ) for ne in notification_entities]
@@ -22,10 +23,10 @@ async def sample_notification() -> List[KECapacityNotification]:
     return ke_notifications
 
 
-async def post_sample_notification():
+async def post_sample_notification(hour: int, ratio: float = 0.55):
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
         post_notification
-    notifications = await sample_notification()
+    notifications = await sample_notification(hour=hour, ratio=ratio)
     return post_notification(notifications=notifications)
 
 

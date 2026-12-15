@@ -11,7 +11,11 @@ router = APIRouter(prefix="")
 @router.post("/flex_request/init")
 async def flex_request_init(ts_from: Optional[int] = None, ts_to: Optional[int] = None) -> FlexRequest:
     from tm_capacity_pl.contract.modules.rest import service
-    return service.init_flex_request(ts_from=ts_from, ts_to=ts_to)
+    if ts_from is not None and ts_to is not None:
+        ts = TimeSpan(ts_from=ts_from, ts_to=ts_to)
+    else:
+        ts = None
+    return service.init_flex_request(ts=ts)
 
 
 @router.get("/flex_request")

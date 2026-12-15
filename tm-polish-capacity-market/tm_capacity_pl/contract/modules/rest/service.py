@@ -9,7 +9,7 @@ from effi_onto_tools.db import TimeSpan
 from fastapi import HTTPException
 
 from tm_capacity_pl.models import DEFAULT_MARKET_UPDATE_RATE_MS
-from tm_capacity_pl.models.contract import  ConsumptionPowerDAO,   FlexRequest
+from tm_capacity_pl.models.contract import ConsumptionPowerDAO, FlexRequest
 
 
 #
@@ -48,18 +48,34 @@ from tm_capacity_pl.models.contract import  ConsumptionPowerDAO,   FlexRequest
 #             raise HTTPException(status_code=404, detail="Market not found")
 #     return dao_manager.offer_api.verify_stored_offers(ti=ts, market_id=market_id, market_location=market_location)
 
+# def init_flex_request(kb_id, ts: Optional[TimeSpan]):
+#     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
+#     request = dao_manager.contract_api.current_request()
+#     flex_uri = FlexRequestUri(ts=0, prefix=kb_id)
+#     if ts is None:
+#         now = int(datetime.now().timestamp() * 1000)
+#         ts = TimeSpan(ts_from=now, ts_to=now + 3600 * 24 * 90 * 1000)
+#
+#     return [KEFlexRequest(market=URIRef(market_settings.uri), flex_request=flex_uri.uri_ref,
+#                           offer_period=flex_uri.append_ref("interval"),
+#                           ts=time_utils.xsd_from_ts(ts=0, tz=POLAND_TZ),
+#                           ts_date_from=time_utils.xsd_from_ts(ts=ts.ts_from, tz=POLAND_TZ),
+#                           ts_date_to=time_utils.xsd_from_ts(ts=ts.ts_to, tz=POLAND_TZ), )]
 
-def init_flex_request(ts_from: int, ts_to: int) -> FlexRequest:
+def init_flex_request(ts: Optional[TimeSpan]) -> FlexRequest:
     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
     from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_model import FlexRequestUri
     from ke_client.utils import time_utils
     from tm_capacity_pl.core import smart_client
     create_ts = time_utils.current_timestamp()
-    ts = TimeSpan(ts_from=ts_from, ts_to=ts_to)
+
+    if ts is None:
+        now = int(datetime.now().timestamp() * 1000)
+        ts = TimeSpan(ts_from=now, ts_to=now + 3600 * 24 * 90 * 1000)
 
     from tm_capacity_pl.shared.ke_interaction.ke_model import KETimeIntervalUri
     request = FlexRequest(create_ts=create_ts,
-                          flex_request_uri= FlexRequestUri(ts=create_ts, prefix=smart_client.kb_id).n3(),
+                          flex_request_uri=FlexRequestUri(ts=create_ts, prefix=smart_client.kb_id).n3(),
                           offer_period_uri=KETimeIntervalUri(ts_from=ts.ts_from, ts_to=ts.ts_to).n3(),
                           ts_from=ts.ts_from,
                           ts_to=ts.ts_to)
@@ -70,7 +86,6 @@ def init_flex_request(ts_from: int, ts_to: int) -> FlexRequest:
 def get_current_request() -> FlexRequest:
     from tm_capacity_pl.contract.core.db.postgresql import dao_manager
     return dao_manager.contract_api.current_request()
-
 
 
 def post_current_request():

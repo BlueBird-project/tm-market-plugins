@@ -4,7 +4,7 @@ from effi_onto_tools.db import TimeSpan
 from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 
 from tm_capacity_pl.core.db.postgresql.api_impl import QueryObject
-from tm_capacity_pl.models.demand import MarketNotificationEntity
+from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KECapacityNotification
 
@@ -12,17 +12,17 @@ from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_ma
 class KeNotificationQueries(QueryObject):
     __TABLE_NAME__ = "ke_notification"
     __PROJECTION__ = """ ${table_alias}."asset_manager_id",${table_alias}."flex_instruction_uri" ,
-    ${table_alias}."flex_offer_uri"  ,${table_alias}."flex_profile_uri"  , 
+    ${table_alias}."flex_request_uri"  ,${table_alias}."flex_profile_uri"  , 
     ${table_alias}."power_limit_uri",  ${table_alias}."ts"  ,  ${table_alias}."max_consumption_uri"   , 
      ${table_alias}."max_consumption_value" ,  ${table_alias}."update_ts"    """
     LIST = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}  WHERE
      COALESCE(ts >= :ts_from, TRUE) and COALESCE(ts <= :ts_to, TRUE)      """
 
     INSERT = """INSERT INTO ${table_prefix}ke_notification 
-    (asset_manager_id, flex_instruction_uri, flex_offer_uri, flex_profile_uri, power_limit_uri, ts,
+    (asset_manager_id, flex_instruction_uri, flex_request_uri, flex_profile_uri, power_limit_uri, ts,
      max_consumption_uri, max_consumption_value, update_ts)
     VALUES 
-    (:asset_manager_id, :flex_instruction_uri, :flex_offer_uri, :flex_profile_uri,  :power_limit_uri, :ts, 
+    (:asset_manager_id, :flex_instruction_uri, :flex_request_uri, :flex_profile_uri,  :power_limit_uri, :ts, 
     :max_consumption_uri, :max_consumption_value, EXTRACT(epoch FROM current_timestamp) *1000))   """
 
 
@@ -79,16 +79,16 @@ class NotificationAPIImpl(NotificationAPI):
             notification.notification_id = notification_id
             return notification
 
-    def add_ke_notification(self, ke_notification: KECapacityNotification) -> KECapacityNotification:
+    def add_ke_notification(self, notification: CapacityNotification) -> CapacityNotification:
         # TODO: consider on concflict
         with ConnectionWrapper() as conn:
-            update_ts = conn.insert(q=self.queries.INSERT, args=vars(ke_notification),
+            update_ts = conn.insert(q=self.queries.INSERT, args=vars(notification),
                                     return_id_col=["update_ts"])
-            ke_notification.update_ts = update_ts
-            return ke_notification
+            notification.update_ts = update_ts
+            return notification
 
-    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[KECapacityNotification]:
+    def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[CapacityNotification]:
         with ConnectionWrapper() as conn:
             notifications = conn.select(q=self.queries.LIST, args={"ts_from": ts.ts_from, "ts_to": ts.ts_to},
-                                        obj_type=KECapacityNotification)
+                                        obj_type=CapacityNotification)
             return notifications

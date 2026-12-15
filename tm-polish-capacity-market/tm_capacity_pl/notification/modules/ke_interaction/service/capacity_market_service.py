@@ -2,8 +2,10 @@ import logging
 from typing import List, Dict, Optional, Callable, Tuple
 
 from ke_client.utils import time_utils
-from rdflib import Literal, URIRef
+from rdflib import Literal, URIRef, Node
+from rdflib.util import from_n3
 
+from tm_capacity_pl.models.contract import FlexContract
 from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
     KEFlexContract, KECapacityNotification
@@ -36,7 +38,8 @@ def append_notifications(email: str) -> Tuple[CapacityMarketNotification, List[C
     # return [current_notification]
 
 
-def convert_demand_to_notification(day_ts: int, demands: List[PowerDemandDAO]) -> List[KECapacityNotification]:
+def convert_demand_to_notification(contract: FlexContract, day_ts: int, demands: List[PowerDemandDAO]) -> List[
+    KECapacityNotification]:
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
         FlexInstructionUri
     logging.info("Sending KE notification ")
@@ -45,44 +48,44 @@ def convert_demand_to_notification(day_ts: int, demands: List[PowerDemandDAO]) -
     request = dao_manager.contract_api.current_request()
     if request is None:
         raise Exception("There is no initialized  flex request")
-    contracts = dao_manager.contract_api.list_contracts(flex_request_uri=request.flex_request_uri)
-    for contract in contracts:
-        flex_request_uri = contract.flex_request_uri
-        am = dao_manager.contract_api.get_asset_manager_id(asset_manager_id=contract.asset_manager_id)
+    # contracts = dao_manager.contract_api.list_contracts(flex_request_uri=request.flex_request_uri)
+    # for contract in contracts:
+    flex_request_uri = contract.flex_request_uri
+    am = dao_manager.contract_api.get_asset_manager_id(asset_manager_id=contract.asset_manager_id)
 
-        for demand in demands:
-            if demand is not None:
-                fi = FlexInstructionUri(asset_manager_id=contract.asset_manager_id, ts=day_ts,
-                                        prefix=str_to_uri(am.asset_manager_uri))
-                n = KECapacityNotification(asset_manager=str_to_uri(am.asset_manager_uri), flex_instruction=fi.uri_ref,
-                                           flex_request=flex_request_uri,
-                                           flex_profile=fi.profile_uri(), power_limit=fi.power_limit_uri(),
-                                           ts=Literal(
-                                               time_utils.xsd_from_ts(ts=demand.demand_start_ts_ms, tz=POLAND_TZ)),
-                                           max_consumption=fi.power_limit_max_uri(),
-                                           max_consumption_value=Literal(demand.max_power))
-                ke_notifications.append(n)
+    for demand in demands:
+        if demand is not None:
+            fi = FlexInstructionUri(asset_manager_id=contract.asset_manager_id, ts=day_ts,
+                                    prefix=str_to_uri(am.asset_manager_uri))
+            n = KECapacityNotification(asset_manager=str_to_uri(am.asset_manager_uri), flex_instruction=fi.uri_ref,
+                                       flex_request=flex_request_uri,
+                                       flex_profile=fi.profile_uri(), power_limit=fi.power_limit_uri(),
+                                       ts=Literal(
+                                           time_utils.xsd_from_ts(ts=demand.demand_start_ts_ms, tz=POLAND_TZ)),
+                                       max_consumption=fi.power_limit_max_uri(),
+                                       max_consumption_value=Literal(demand.max_power))
+            ke_notifications.append(n)
     #     TODO: check if KE server filters by bindings , e.g. we want notifications only for our asset and not for other
     return ke_notifications
 
 
-async def init_ke_notifications(contracts, current_notification, power_history) -> List[KECapacityNotification]:
+async def init_ke_notifications(contract: FlexContract, current_notification, power_history) -> List[
+    KECapacityNotification]:
     from tm_capacity_pl.notification.modules.market.power_obligation import calc_obligation
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
     result = []
-    for contract in contracts:
-        power_obligation: Dict[int, List[Optional[PowerDemandDAO]]]
-        power_obligation = calc_obligation(notification=[current_notification], power_history=power_history,
-                                           contracted_capacity=contract.flex_value)
-        for d, demands in power_obligation.items():
-            ke_notifications = convert_demand_to_notification(day_ts=d,
-                                                              demands=[dem for dem in demands if dem is not None])
-            result += ke_notifications
+    power_obligation: Dict[int, List[Optional[PowerDemandDAO]]]
+    power_obligation = calc_obligation(notification=[current_notification], power_history=power_history,
+                                       contracted_capacity=contract.flex_value)
+    for d, demands in power_obligation.items():
+        ke_notifications = convert_demand_to_notification(contract=contract, day_ts=d,
+                                                          demands=[dem for dem in demands if dem is not None])
+        result += ke_notifications
     return result
 
 
 async def init_notifications(notification: CapacityMarketNotification,
-                             day_notifications: List[CapacityMarketNotification]) \
+                             day_notifications: List[CapacityMarketNotification], store=False) \
         -> List[KECapacityNotification]:
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
         request_consumption
@@ -95,17 +98,25 @@ async def init_notifications(notification: CapacityMarketNotification,
     day_notifications.sort(key=sort_func)
     # first notification - 10 work days before first notification
     current_notification: CapacityMarketNotification = day_notifications[0]
-
-    current_consumption = request_consumption(
-        ts=TimeSpan(ts_from=(current_notification.end_ts - 24 * 25 * 3600000), ts_to=current_notification.end_ts))
-    from tm_capacity_pl.models.contract import ConsumptionPower
-    power_history = [ConsumptionPower(ts=cc.ts_ms, granularity_ms=3600000, value=cc.get_value()) for cc in
-                     current_consumption]
-
     contracts = dao_manager.contract_api.find_contracts(ts_from=current_notification.start_ts,
                                                         ts_to=current_notification.end_ts)
+    if len(contracts) > 1:
+        raise ValueError("Illegal amount of contracts , currently supported only one")
+    result = []
+    for contract in contracts:
+        am = dao_manager.contract_api.get_asset_manager_id(asset_manager_id=contract.asset_manager_id)
+        current_consumption = request_consumption(asset_uri=from_n3(am.asset_manager_uri),
+                                                  ts=TimeSpan(ts_from=(current_notification.end_ts - 24 * 25 * 3600000),
+                                                              ts_to=current_notification.end_ts))
+        from tm_capacity_pl.models.contract import ConsumptionPower
+        for asset_uri, cc in current_consumption.items():
+            power_history = [ConsumptionPower(ts=c.ts_ms, granularity_ms=3600000, value=c.get_value()) for c in cc]
 
-    result = await init_ke_notifications(contracts, current_notification, power_history)
+            result = await init_ke_notifications(contract, current_notification, power_history)
+            if store:
+                for ke_notification in result:
+                    notification = ke_notification.parse_rdf(asset_manager_id=contract.asset_manager_id)
+                    dao_manager.notification_api.add_ke_notification(notification=notification)
 
     return result
 

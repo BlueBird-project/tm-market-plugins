@@ -8,12 +8,12 @@ def init_service():
     if app_settings.use_ke_api:
         logging.info("INIT KI")
 
+        from tm_capacity_pl.core import init_sc, app_args
+        smart_client = init_sc(env_path=app_args.env_path)
+
         from tm_capacity_pl.contract.modules.ke_interaction.interactions.capacity_market_interactions import \
             ki as cm_ki
         from tm_capacity_pl.contract.modules.ke_interaction.interactions.fm_interactions import ki as fm_ki
-
-        from tm_capacity_pl.core import init_sc, app_args
-        smart_client = init_sc(env_path=app_args.env_path)
         smart_client.include(fm_ki)
         smart_client.include(cm_ki)
     if app_settings.use_scheduler:

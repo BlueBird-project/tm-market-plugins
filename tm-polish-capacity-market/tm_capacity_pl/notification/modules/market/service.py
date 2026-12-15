@@ -15,6 +15,7 @@ async def message_handler(email: str):
     ke_notifications: List[KECapacityNotification] = \
         await init_notifications(notification=current_notification, day_notifications=current_day_notifications)
 
-    for ke_notification in ke_notifications:
-        dao_manager.notification_api.add_ke_notification(ke_notification=ke_notification)
+    # for ke_notification in ke_notifications:
+    #     notification = ke_notification.parse_rdf(asset_manager_id=ke_notification.asset_manager)
+    #     dao_manager.notification_api.add_ke_notification(notification=ke_notification)
     post_notification(notifications=ke_notifications)
