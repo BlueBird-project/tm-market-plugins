@@ -41,6 +41,7 @@ RUN mkdir logs
 RUN mkdir env
 
 COPY /resources/db /app/resources/db
+COPY /resources/logging.ini /app/resources/logging.ini
 COPY /docker/notification-app/config.yaml /config/config.yaml
 COPY /resources/env/.env.notification /env/.env
 COPY --from=builder /ubflex/ke.graph-patterns /app/resources/graph-patterns

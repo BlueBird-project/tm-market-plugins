@@ -3,11 +3,10 @@ from typing import Union, Optional
 from ke_client import BindingsBase, ki_object, ki_split_uri, SplitURIBase, OptionalLiteral
 from ke_client.utils import time_utils
 from rdflib import URIRef, Literal
-from rdflib.util import from_n3
 
-from capacity_market_utils import POLAND_TZ
 from tm_capacity_pl.models.contract import FlexRequest, FlexOffer, FlexPriceOffer, FlexContractACK
 from tm_capacity_pl.contract.config import market_settings
+from tm_capacity_pl.shared import POLAND_TZ
 
 
 @ki_object("baseline-request", allow_partial=True)
