@@ -59,7 +59,7 @@ COPY /tm_capacity_pl /app/tm_capacity_pl
 
 #ENV KE_KI_CONFIG_PATH="/app/resources/graph-patterns/tm/tm_config.yaml"
 ENV DB_INIT_SCRIPT_LOCATION="/app/resources/db/contract_pg_init.sql"
-ENV APP_LOGGING_CONF_PATH="/app/resources/deployment/logging.ini"
+ENV APP_LOGGING_CONF_PATH="/app/resources/logging.ini"
 #ENV APP_USE_SCHEDULER=True
 #ENV APP_USE_REST_API=True
 #ENV APP_USE_KE_API=True

@@ -8,6 +8,8 @@ app:
   use_scheduler: true
   use_rest_api: true
   use_ke_api: true
+market:
+  uri: "http://bluebird.com/capacity-market/pl"
 #db does not require env prefix
 db:
   db_host: "postgres"
