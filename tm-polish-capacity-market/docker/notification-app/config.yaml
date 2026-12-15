@@ -2,7 +2,7 @@ service:
   port: 8080
   host: "0.0.0.0"
   root_path: ""
-  name: "tm-contract-notification"
+  name: "cm-notification"
 app:
   logging_conf_path: "./resources/logging.ini"
   use_scheduler: true
@@ -19,11 +19,11 @@ db:
   db_log_error_query: true
   db_max_rows: 100000
   #  db_init_script_location: "path/to/script.sql"
-  db_table_prefix: "tm_contract_"
+  db_table_prefix: "cm_notification_"
   db_schema_name: "public"
   db_init: false
 ke:
-  ki_config_path: "/app/resources/graph-patterns/capacity_market/capacity_market.yaml"
+  ki_config_path: "/app/resources/graph-patterns/capacity_market/pl/capacity_market.yaml"
   ki_vars:
     DAY_DURATION: '"PT1440M"^^xsd:duration'
     ISP_UNIT: '"PT15M"^^xsd:duration'

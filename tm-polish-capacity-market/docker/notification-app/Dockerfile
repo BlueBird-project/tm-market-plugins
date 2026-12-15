@@ -5,9 +5,6 @@ ENV PYTHONUNBUFFERED=1
 ENV SERVICE_LOG_DIR=/logs/
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends \
-#    build-essential \
-#    cmake \
-#    curl \
     git \
     postgresql-client \
   && apt-get autoremove \
@@ -42,19 +39,18 @@ RUN mkdir config
 RUN mkdir logs
 RUN mkdir env
 
-COPY /resources/deployment /app/resources/deployment
+COPY /resources/db /app/resources/db
 COPY /docker/notification-app/config.yaml /config/config.yaml
-COPY /resources/env/.env.tm.demo /env/.env.tm.demo
+COPY /resources/env/.env.notification /env/.env
 COPY --from=builder /ubflex/ke.graph-patterns /app/resources/graph-patterns
 
-
 ########################################
-RUN mkdir app/tm
+
 WORKDIR /app
 ENV PATH="/opt/venv/bin:$PATH"
-COPY /tm /app/tm
-COPY /manage.py /app/manage.py
-COPY /demo_ki.py /app/demo_ki.py
+COPY /tm_capacity_pl /app
+
+
 
 #COPY --from=ontologies_dir . /app/resources/ontologies
 
@@ -67,4 +63,4 @@ ENV APP_LOGGING_CONF_PATH="/app/resources/deployment/logging.ini"
 #ENV APP_USE_REST_API=True
 #ENV APP_USE_KE_API=True
 EXPOSE 8080
-CMD ["python", "manage.py","-c" ,"/config/config.yaml"  ]
+CMD ["python", "./notification/manage.py","-c" ,"/config/config.yaml"  ]
