@@ -29,8 +29,13 @@ setuptools==80.10.2
 
 #effi_onto_tools==0.19.16
 
-git+https://github.com/BlueBird-project/ke-pyclient.git@v0.32.3
+###########################
+--extra-index-url https://gitlab.pcss.pl/api/v4/projects/2530/packages/pypi/simple
+effi_onto_tools==0.19.16
+###########################
+
+git+https://github.com/BlueBird-project/ke-pyclient.git@v0.32.11
 git+https://github.com/BlueBird-project/UBFlex.git@pyubflex_0.5#subdirectory=ontology/PyUBFlex
-ke_client==0.32.3
+ke_client==0.32.11
 ubflex==0.5
 
