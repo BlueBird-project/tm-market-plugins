@@ -39,7 +39,7 @@ def init_service():
             ki as cm_ki
         from tm_capacity_pl.core import init_sc
         from tm_capacity_pl.core import app_args
-        smart_client = init_sc(ke_config_path=app_args.config_path, env_path=app_args.env_path)
+        smart_client = init_sc( env_path=app_args.env_path)
         smart_client.include(cm_ki)
     if app_settings.use_scheduler:
         # from tm.core import task_manager

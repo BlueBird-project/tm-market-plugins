@@ -9,7 +9,7 @@ class KIVars(BaseEnum):
     DAY_DURATION = "DAY_DURATION"
 
 
-def setup_ke( ):
+def setup_ke():
     import ke_client
     from tm_capacity_pl.core import app_args
     ke_client.VERIFY_SERVER_CERT = False
