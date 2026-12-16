@@ -48,6 +48,12 @@ async def current_notification() -> Any:
     return service.get_current_notification()
 
 
+@router.get("/current_ke_notification")
+async def current_notification() -> Any:
+    from tm_capacity_pl.notification.modules.rest import service
+    return service.get_current_ke_notification()
+
+
 @router.post("/send_current_notifications")
 async def send_current_notifications() -> Any:
     from tm_capacity_pl.notification.modules.rest import service

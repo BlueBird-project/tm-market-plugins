@@ -1,9 +1,14 @@
 import datetime
-from typing import List
+from typing import List, Dict
 
+from rdflib import URIRef
+from rdflib.util import from_n3
+
+from tm_capacity_pl.models.demand import CapacityNotification
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
     KECapacityNotification, KEFlexContract
 from tm_capacity_pl.shared import POLAND_TZ
+from tm_capacity_pl.utils import TimeSpan
 
 
 async def sample_notification(hour: int, ratio=0.55) -> List[KECapacityNotification]:
@@ -64,3 +69,30 @@ def scan_contract():
 def get_current_notification():
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
     dao_manager.notification_api.get_current()
+
+
+def get_current_ke_notification() -> List[CapacityNotification]:
+    from tm_capacity_pl.notification.core.db.postgresql import dao_manager
+    dt_from = datetime.datetime.now().replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=POLAND_TZ)
+    dt_to = dt_from.replace(hour=23, minute=59, second=59)
+    ts = TimeSpan(ts_from=int(dt_from.timestamp() * 1000), ts_to=int(dt_to.timestamp() * 1000))
+    return dao_manager.notification_api.list_ke_notification(ts=ts)
+
+
+def send_current_notifications():
+    from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
+        post_notification
+    from tm_capacity_pl.contract.core.db.postgresql import dao_manager
+    notifications = get_current_ke_notification()
+    ke_notifications = []
+    assets: Dict[int, URIRef] = {}
+    for n in notifications:
+        if n.asset_manager_id not in assets:
+            uri = from_n3(dao_manager.asset_api.get_asset_manager_id(
+                asset_manager_id=n.asset_manager_id).asset_manager_uri)
+            assert isinstance(uri, URIRef)
+            assets[n.asset_manager_id] = uri
+        ke_notifications.append(
+            KECapacityNotification.init(asset_manager=assets[n.asset_manager_id], notification=n))
+
+    return post_notification(notifications=ke_notifications)
