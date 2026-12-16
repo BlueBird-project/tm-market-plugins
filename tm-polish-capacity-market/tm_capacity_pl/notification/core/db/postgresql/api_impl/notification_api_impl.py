@@ -6,9 +6,6 @@ from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 from tm_capacity_pl.core.db.postgresql.api_impl import QueryObject
 from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
-from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KECapacityNotification
-
-
 class KeNotificationQueries(QueryObject):
     __TABLE_NAME__ = "ke_notification"
     __PROJECTION__ = """ ${table_alias}."asset_manager_id",${table_alias}."flex_instruction_uri" ,
