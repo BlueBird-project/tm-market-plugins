@@ -63,7 +63,7 @@ def _set_ke_client(ki_client: KEClient, bg_mode=False, ) -> KEClient:
                     else:
                         logging.warning(f"KE client is not registered, wait for all KI to be registered.")
                         time.sleep(10)
-                    if timeout_attempt > 10:
+                    if timeout_attempt > 5:
                         raise TimeoutError("Registration timeout")
                     else:
                         timeout_attempt += 1

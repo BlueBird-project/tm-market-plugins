@@ -8,7 +8,7 @@ from tm_capacity_pl.models.contract import FlexRequest, FlexPriceOffer, FlexCont
 router = APIRouter(prefix="")
 
 
-@router.post("/flex_request/init")
+@router.post("/flex_request/init", description="init new request")
 async def flex_request_init(ts_from: Optional[int] = None, ts_to: Optional[int] = None) -> FlexRequest:
     from tm_capacity_pl.contract.modules.rest import service
     if ts_from is not None and ts_to is not None:
@@ -18,20 +18,20 @@ async def flex_request_init(ts_from: Optional[int] = None, ts_to: Optional[int] 
     return service.init_flex_request(ts=ts)
 
 
-@router.get("/flex_request")
+@router.get("/flex_request",description="Get current flex request")
 async def current_request() -> FlexRequest:
     from tm_capacity_pl.contract.modules.rest import service
     return service.get_current_request()
 
 
-@router.get("/flex_offer", description="Get available Flexibility ")
-async def get_current_offer() -> List[FlexOffer]:
+@router.get("/flex_offer", description="Get current available flexibility  ")
+async def get_current_available_flexibility() -> List[FlexOffer]:
     from tm_capacity_pl.contract.modules.market.contract import current_flex_offer
 
     return current_flex_offer()
 
 
-@router.get("/offer", description="Capacity offer")
+@router.get("/offer", description="Get Current flexibility offer.")
 async def get_current_offer() -> List[FlexPriceOffer]:
     from tm_capacity_pl.contract.modules.market.contract import current_offer
 
