@@ -7,7 +7,7 @@ from rdflib import Literal, URIRef, Node
 
 from tm_capacity_pl.models.contract import FlexContract
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import KEFlexContract, \
-    KECapacityNotification
+    KECapacityNotification, KECapacityNotificationQuery
 from tm_capacity_pl.shared.ke_interaction.contract import KEFlexRequest
 from tm_capacity_pl.shared.ke_interaction.fm_model import FMPntQuery, FMPnt, FMTSResponse, \
     FMTSRequest
@@ -104,11 +104,11 @@ def _post_notification(notifications: List[KECapacityNotification]):
 
 
 @ki.answer("flex-demand")
-def _on_flex_demand(ki_id, bindings) -> List[KECapacityNotification]:
+def _on_flex_demand(ki_id, bindings: List[KECapacityNotificationQuery]) -> List[KECapacityNotification]:
     # todo filter current demands by asset
     from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import get_current_demands
 
-    return get_current_demands()
+    return get_current_demands(query=bindings)
 
 
 @ki.react("flex-request")

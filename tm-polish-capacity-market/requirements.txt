@@ -30,4 +30,5 @@ ke_client==0.32.11
 ubflex==0.5
 
 holidays~=0.106
+lxml~=6.2.1
 beautifulsoup4~=4.13.4

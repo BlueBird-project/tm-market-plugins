@@ -6,6 +6,8 @@ from effi_onto_tools.db.postgresql.connection_wrapper import ConnectionWrapper
 from tm_capacity_pl.core.db.postgresql.api_impl import QueryObject
 from tm_capacity_pl.models.demand import MarketNotificationEntity, CapacityNotification
 from tm_capacity_pl.notification.core.db.api.notification_api import NotificationAPI
+
+
 class KeNotificationQueries(QueryObject):
     __TABLE_NAME__ = "ke_notification"
     __PROJECTION__ = """ ${table_alias}."asset_manager_id",${table_alias}."flex_instruction_uri" ,
@@ -15,12 +17,20 @@ class KeNotificationQueries(QueryObject):
     LIST = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}  WHERE
      COALESCE(ts >= :ts_from, TRUE) and COALESCE(ts <= :ts_to, TRUE)      """
 
+    GET = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}  WHERE
+    ts =:ts AND   flex_instruction_uri=:flex_instruction_uri """
+    FIND = """SELECT ${projection} FROM "${table_prefix}${table_name}" as ${table_alias}  WHERE 
+    flex_instruction_uri=:flex_instruction_uri """
+
     INSERT = """INSERT INTO ${table_prefix}ke_notification 
     (asset_manager_id, flex_instruction_uri, flex_request_uri, flex_profile_uri, power_limit_uri, ts,
      max_consumption_uri, max_consumption_value, update_ts)
     VALUES 
     (:asset_manager_id, :flex_instruction_uri, :flex_request_uri, :flex_profile_uri,  :power_limit_uri, :ts, 
-    :max_consumption_uri, :max_consumption_value, EXTRACT(epoch FROM current_timestamp) *1000))   """
+    :max_consumption_uri, :max_consumption_value, EXTRACT(epoch FROM current_timestamp) *1000 ) 
+     
+        
+        """
 
 
 class MarketNotificationQueries(QueryObject):
@@ -61,7 +71,7 @@ class NotificationAPIImpl(NotificationAPI):
     def get_by_date(self, date: str, isp: int) -> List[MarketNotificationEntity]:
         with ConnectionWrapper() as conn:
             notification = conn.get(q=self.market_queries.GET_BY_DATE, args={"date": date, "isp": isp},
-                                        obj_type=MarketNotificationEntity)
+                                    obj_type=MarketNotificationEntity)
             return notification
 
     def get_current(self, ) -> List[MarketNotificationEntity]:
@@ -75,6 +85,19 @@ class NotificationAPIImpl(NotificationAPI):
                                           return_id_col=["notification_id"])
             notification.notification_id = notification_id
             return notification
+
+    def get_ke_notification(self, notification: CapacityNotification) -> Optional[CapacityNotification]:
+        with ConnectionWrapper() as conn:
+            n = conn.get(q=self.queries.GET, args={"ts": notification.ts,
+                                                   "flex_instruction_uri": notification.flex_instruction_uri})
+
+            return n
+
+    def find_ke_notification(self, flex_instruction_uri: str) -> List[CapacityNotification]:
+        with ConnectionWrapper() as conn:
+            n = conn.select(q=self.queries.FIND, args={"flex_instruction_uri": flex_instruction_uri})
+
+            return n
 
     def add_ke_notification(self, notification: CapacityNotification) -> CapacityNotification:
         # TODO: consider on concflict

@@ -81,3 +81,18 @@ class CapacityNotification:
     max_consumption_uri: str
     max_consumption_value: float
     update_ts: Optional[int] = None
+
+    def __eq__(self, other):
+        if not isinstance(other, CapacityNotification):
+            return NotImplemented
+
+        return (
+                self.asset_manager_id == other.asset_manager_id
+                and self.flex_instruction_uri == other.flex_instruction_uri
+                and self.flex_request_uri == other.flex_request_uri
+                and self.flex_profile_uri == other.flex_profile_uri
+                and self.power_limit_uri == other.power_limit_uri
+                and self.ts == other.ts
+                and self.max_consumption_uri == other.max_consumption_uri
+                and self.max_consumption_value == other.max_consumption_value
+        )

@@ -32,9 +32,17 @@ class NotificationAPI(DAO):
         pass
 
     @abstractmethod
+    def get_ke_notification(self, notification: CapacityNotification) -> Optional[CapacityNotification]:
+        pass
+
+    @abstractmethod
     def add_ke_notification(self, notification: CapacityNotification) -> CapacityNotification:
         pass
 
     @abstractmethod
     def list_ke_notification(self, ts: Optional[TimeSpan] = None) -> List[CapacityNotification]:
+        pass
+
+    @abstractmethod
+    def find_ke_notification(self, flex_instruction_uri:str) -> List[CapacityNotification]:
         pass

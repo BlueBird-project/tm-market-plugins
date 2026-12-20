@@ -35,10 +35,11 @@ async def post_sample_notification(hour: int, ratio: float = 0.55):
     return post_notification(notifications=notifications)
 
 
-def sample_email() -> str:
+def sample_email(hour:int=17,ratio=0.555) -> str:
     from tm_capacity_pl.notification.modules.market.message_generator import init_message
     cur_dt = datetime.datetime.now(tz=POLAND_TZ)
-    return init_message(day=cur_dt.day, month=cur_dt.month, year=cur_dt.year, time_from=17, time_to=18, ratio=0.555)
+
+    return init_message(day=cur_dt.day, month=cur_dt.month, year=cur_dt.year, time_from=hour, time_to=hour+1, ratio=ratio)
     # return init_message(day=26, month=11, year=2026, time_from=17, time_to=18, ratio=0.555)
 
 

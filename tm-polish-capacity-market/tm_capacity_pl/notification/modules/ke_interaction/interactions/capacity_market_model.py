@@ -115,15 +115,11 @@ class KECapacityNotification(BindingsBase):
                                       max_consumption=from_n3(notification.max_consumption_uri),
                                       max_consumption_value=Literal(notification.max_consumption_value))
 
-    def parse_rdf(self, asset_manager_id: int) -> CapacityNotification:
-        return CapacityNotification(asset_manager_id=asset_manager_id,
-                                    flex_request_uri=self.flex_request.n3(),
-                                    flex_instruction_uri=self.flex_instruction.n3(),
-                                    flex_profile_uri=self.flex_profile.n3(),
-                                    power_limit_uri=self.power_limit.n3(),
-                                    max_consumption_uri=self.max_consumption.n3(),
-                                    max_consumption_value=self.convert_value(self.max_consumption, float),
-                                    ts=time_utils.xsd_to_ts(self.ts))
+
+@ki_object("flex-demand", allow_partial=True)
+class KECapacityNotificationQuery(BindingsBase):
+    flex_instruction: Optional[URIRef] = None
+
 
 
 @ki_split_uri(uri_template="/demand/${ts}/${asset_manager_id}")

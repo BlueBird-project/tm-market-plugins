@@ -5,10 +5,10 @@ from ke_client.utils import time_utils
 from rdflib import Literal, URIRef, Node
 from rdflib.util import from_n3
 
-from tm_capacity_pl.models.contract import FlexContract
+from tm_capacity_pl.models.contract import FlexContract, FlexRequest
 from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
-    KEFlexContract, KECapacityNotification
+    KEFlexContract, KECapacityNotification, KECapacityNotificationQuery
 from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
 from tm_capacity_pl.shared import POLAND_TZ
 from tm_capacity_pl.shared.ke_interaction.contract import KEFlexRequest
@@ -116,7 +116,15 @@ async def init_notifications(notification: CapacityMarketNotification,
             if store:
                 for ke_notification in result:
                     notification = ke_notification.parse_rdf(asset_manager_id=contract.asset_manager_id)
-                    dao_manager.notification_api.add_ke_notification(notification=notification)
+                    db_notification = dao_manager.notification_api.get_ke_notification(notification=notification)
+                    if db_notification is None:
+                        dao_manager.notification_api.add_ke_notification(notification=notification)
+                    else:
+                        pass
+                        if db_notification != notification:
+                            logging.error(f"Ke notification has changed , using old one")
+                        # todo: uncomment:
+                        # assert db_notification == notification
 
     return result
 
@@ -138,6 +146,12 @@ def store_contract(contract: KEFlexContract):
             asset_manager=AssetManager(asset_manager_uri=contract.asset_manager.n3()))
     contract_db = dao_manager.contract_api.get_contract(flex_request_uri=contract.flex_request.n3(),
                                                         asset_manager_id=am.asset_manager_id)
+    request_db = dao_manager.contract_api.get_request(flex_request_uri=contract.flex_request.n3())
+    if request_db is None:
+        create_ts = Literal(time_utils.xsd_from_ts(contract.ts_date_from_ms - 3600000 * 24))
+        dao_manager.contract_api.add_request(
+            FlexRequest(flex_request_uri=contract.flex_request.n3(), offer_period_uri=contract.period_uri.n3(),
+                        create_ts=create_ts, ts_from=contract.ts_date_from_ms, ts_to=contract.ts_date_to_ms))
     if contract_db is None:
         contract_db = contract.rdf_parse(asset_manager_id=am.asset_manager_id)
 
@@ -151,8 +165,14 @@ def process_flex_request(bindings: List[KEFlexRequest]):
         dao_manager.contract_api.add_request(request=request.parse_rdf())
 
 
-def get_current_demands():
+def get_current_demands(query: List[KECapacityNotificationQuery]):
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
-    ts_from = time_utils.current_timestamp() - 24 * 3600
-    ts = TimeSpan(ts_from=ts_from, ts_to=ts_from + 48 * 3600)
-    return dao_manager.notification_api.list_ke_notification(ts=ts)
+    if len(query) > 0:
+        res = []
+        for q in query:
+            res+=dao_manager.notification_api.find_ke_notification(flex_instruction_uri=q.flex_instruction.n3())
+        return res
+    else:
+        ts_from = time_utils.current_timestamp() - 24 * 3600
+        ts = TimeSpan(ts_from=ts_from, ts_to=ts_from + 48 * 3600)
+        return dao_manager.notification_api.list_ke_notification(ts=ts)

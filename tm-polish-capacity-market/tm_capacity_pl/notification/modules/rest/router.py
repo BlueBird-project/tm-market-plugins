@@ -32,14 +32,14 @@ async def send_sample_message(hour: int, ratio: float = 0.55) -> Any:
     return await service.post_sample_notification(hour=hour, ratio=ratio)
 
 
-@router.post("/start_sample", description="Initialize whole notification process - init email and store notifications")
-@router.get("/start_sample")  # remove GET: TODO:
-async def start_notification_process() -> Any:
+@router.post("/start_sample/{hour}/", description="Initialize whole notification process - init email and store notifications")
+@router.get("/start_sample/{hour}/")  # remove GET: TODO:
+async def start_notification_process(hour: int, ratio: float = 0.55) -> Any:
     # TODO start contract background job
     from tm_capacity_pl.notification.modules.rest import service
-    email = service.sample_email()
+    email = service.sample_email(hour=hour,ratio=ratio)
     from tm_capacity_pl.notification.modules.market.service import message_handler
-    await message_handler(email=email)
+    return await message_handler(email=email)
 
 
 @router.get("/current_notification")
