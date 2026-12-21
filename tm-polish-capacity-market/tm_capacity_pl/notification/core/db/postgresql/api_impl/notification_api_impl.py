@@ -76,9 +76,10 @@ class NotificationAPIImpl(NotificationAPI):
 
     def get_current(self, ) -> List[MarketNotificationEntity]:
         with ConnectionWrapper() as conn:
-            max_date = conn.get(q=self.market_queries.GET_CURRENT_DATE, args={}, obj_type=MarketNotificationEntity)
-            return self.find_by_date(date=max_date)
-
+            max_date = conn.get(q=self.market_queries.GET_CURRENT_DATE, args={})
+            if max_date is not None:
+                return self.find_by_date(date=max_date.date)
+            return []
     def add(self, notification: MarketNotificationEntity) -> MarketNotificationEntity:
         with ConnectionWrapper() as conn:
             notification_id = conn.insert(q=self.market_queries.INSERT, args=vars(notification),

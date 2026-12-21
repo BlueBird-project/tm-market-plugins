@@ -107,7 +107,6 @@ def _post_notification(notifications: List[KECapacityNotification]):
 def _on_flex_demand(ki_id, bindings: List[KECapacityNotificationQuery]) -> List[KECapacityNotification]:
     # todo filter current demands by asset
     from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import get_current_demands
-
     return get_current_demands(query=bindings)
 
 

@@ -6,7 +6,7 @@ from rdflib import Literal, URIRef, Node
 from rdflib.util import from_n3
 
 from tm_capacity_pl.models.contract import FlexContract, FlexRequest
-from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager
+from tm_capacity_pl.models.demand import PowerDemandDAO, MarketNotificationEntity, AssetManager, CapacityNotification
 from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_model import \
     KEFlexContract, KECapacityNotification, KECapacityNotificationQuery
 from tm_capacity_pl.notification.modules.market.message_parser import CapacityMarketNotification
@@ -69,13 +69,13 @@ def convert_demand_to_notification(contract: FlexContract, day_ts: int, demands:
     return ke_notifications
 
 
-async def init_ke_notifications(contract: FlexContract, current_notification, power_history) -> List[
+async def init_ke_notifications(contract: FlexContract, current_notification:List, power_history) -> List[
     KECapacityNotification]:
     from tm_capacity_pl.notification.modules.market.power_obligation import calc_obligation
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
     result = []
     power_obligation: Dict[int, List[Optional[PowerDemandDAO]]]
-    power_obligation = calc_obligation(notification=[current_notification], power_history=power_history,
+    power_obligation = calc_obligation(notification=current_notification, power_history=power_history,
                                        contracted_capacity=contract.flex_value)
     for d, demands in power_obligation.items():
         ke_notifications = convert_demand_to_notification(contract=contract, day_ts=d,
@@ -112,7 +112,7 @@ async def init_notifications(notification: CapacityMarketNotification,
         for asset_uri, cc in current_consumption.items():
             power_history = [ConsumptionPower(ts=c.ts_ms, granularity_ms=3600000, value=c.get_value()) for c in cc]
 
-            result = await init_ke_notifications(contract, current_notification, power_history)
+            result = await init_ke_notifications(contract, day_notifications, power_history)
             if store:
                 for ke_notification in result:
                     notification = ke_notification.parse_rdf(asset_manager_id=contract.asset_manager_id)
@@ -167,12 +167,24 @@ def process_flex_request(bindings: List[KEFlexRequest]):
 
 def get_current_demands(query: List[KECapacityNotificationQuery]):
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
+    notifications: List[CapacityNotification] = []
     if len(query) > 0:
-        res = []
         for q in query:
-            res+=dao_manager.notification_api.find_ke_notification(flex_instruction_uri=q.flex_instruction.n3())
-        return res
+            notifications += dao_manager.notification_api.find_ke_notification(
+                flex_instruction_uri=q.flex_instruction.n3())
+
     else:
         ts_from = time_utils.current_timestamp() - 24 * 3600
         ts = TimeSpan(ts_from=ts_from, ts_to=ts_from + 48 * 3600)
-        return dao_manager.notification_api.list_ke_notification(ts=ts)
+        notifications = dao_manager.notification_api.list_ke_notification(ts=ts)
+    ke_notifications = []
+    assets: Dict[int, URIRef] = {}
+    for n in notifications:
+        if n.asset_manager_id not in assets:
+            uri = from_n3(dao_manager.contract_api.get_asset_manager_id(
+                asset_manager_id=n.asset_manager_id).asset_manager_uri)
+            assert isinstance(uri, URIRef)
+            assets[n.asset_manager_id] = uri
+        ke_notifications.append(
+            KECapacityNotification.init(asset_manager=assets[n.asset_manager_id], notification=n))
+    return ke_notifications

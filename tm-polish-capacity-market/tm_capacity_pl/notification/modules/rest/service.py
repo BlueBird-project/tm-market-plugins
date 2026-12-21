@@ -11,7 +11,7 @@ from tm_capacity_pl.shared import POLAND_TZ
 from tm_capacity_pl.utils import TimeSpan
 
 
-async def sample_notification(hour: int, ratio=0.55) -> List[KECapacityNotification]:
+async def sample_notification(hour: int, ratio=0.55,store_notification=False) -> List[KECapacityNotification]:
     from tm_capacity_pl.notification.modules.market.message_parser import process_message
     from tm_capacity_pl.notification.modules.market.message_generator import init_message
     from tm_capacity_pl.notification.modules.ke_interaction.service.capacity_market_service import init_notifications
@@ -24,14 +24,14 @@ async def sample_notification(hour: int, ratio=0.55) -> List[KECapacityNotificat
     notifications = [ne.convert_to_notification(tz_info=POLAND_TZ) for ne in notification_entities]
     notifications.append(current_notification)
     ke_notifications: List[KECapacityNotification] = \
-        await init_notifications(notification=current_notification, day_notifications=notifications)
+        await init_notifications(notification=current_notification, day_notifications=notifications,store=store_notification)
     return ke_notifications
 
 
-async def post_sample_notification(hour: int, ratio: float = 0.55):
+async def post_sample_notification(hour: int, ratio: float = 0.55,store_notification=False):
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
         post_notification
-    notifications = await sample_notification(hour=hour, ratio=ratio)
+    notifications = await sample_notification(hour=hour, ratio=ratio,store_notification=store_notification)
     return post_notification(notifications=notifications)
 
 
@@ -69,7 +69,7 @@ def scan_contract():
 
 def get_current_notification():
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
-    dao_manager.notification_api.get_current()
+    return dao_manager.notification_api.get_current()
 
 
 def get_current_ke_notification() -> List[CapacityNotification]:
