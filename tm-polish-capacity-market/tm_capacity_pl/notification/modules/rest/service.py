@@ -83,13 +83,13 @@ def get_current_ke_notification() -> List[CapacityNotification]:
 def send_current_notifications():
     from tm_capacity_pl.notification.modules.ke_interaction.interactions.capacity_market_interactions import \
         post_notification
-    from tm_capacity_pl.contract.core.db.postgresql import dao_manager
+    from tm_capacity_pl.notification.core.db.postgresql import dao_manager
     notifications = get_current_ke_notification()
     ke_notifications = []
     assets: Dict[int, URIRef] = {}
     for n in notifications:
         if n.asset_manager_id not in assets:
-            uri = from_n3(dao_manager.asset_api.get_asset_manager_id(
+            uri = from_n3(dao_manager.contract_api.get_asset_manager_id(
                 asset_manager_id=n.asset_manager_id).asset_manager_uri)
             assert isinstance(uri, URIRef)
             assets[n.asset_manager_id] = uri

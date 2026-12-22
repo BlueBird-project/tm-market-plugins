@@ -1,4 +1,5 @@
 import logging
+from collections import defaultdict
 from typing import List, Dict, Optional, Callable, Tuple
 
 from ke_client.utils import time_utils
@@ -69,7 +70,7 @@ def convert_demand_to_notification(contract: FlexContract, day_ts: int, demands:
     return ke_notifications
 
 
-async def init_ke_notifications(contract: FlexContract, current_notification:List, power_history) -> List[
+async def init_ke_notifications(contract: FlexContract, current_notification: List, power_history) -> List[
     KECapacityNotification]:
     from tm_capacity_pl.notification.modules.market.power_obligation import calc_obligation
     from tm_capacity_pl.notification.core.db.postgresql import dao_manager
@@ -100,10 +101,18 @@ async def init_notifications(notification: CapacityMarketNotification,
     current_notification: CapacityMarketNotification = day_notifications[0]
     contracts = dao_manager.contract_api.find_contracts(ts_from=current_notification.start_ts,
                                                         ts_to=current_notification.end_ts)
-    if len(contracts) > 1:
-        raise ValueError("Illegal amount of contracts , currently supported only one")
+    grouped_contracts = defaultdict(list)
+
+    for c in contracts:
+        grouped_contracts[c.asset_manager_id].append(c)
+
+    # if len(contracts) > 1:
+    #     raise ValueError("Illegal amount of contracts , currently supported only one")
     result = []
-    for contract in contracts:
+    for asset_id, contracts in grouped_contracts.items():
+        if len(contracts) > 1:
+            logging.error(f"Illegal amount of contract (only one allowed) for asset manager: {asset_id}")
+        contract = contracts[0]
         am = dao_manager.contract_api.get_asset_manager_id(asset_manager_id=contract.asset_manager_id)
         current_consumption = request_consumption(asset_uri=from_n3(am.asset_manager_uri),
                                                   ts=TimeSpan(ts_from=(current_notification.end_ts - 24 * 25 * 3600000),

@@ -113,7 +113,7 @@ def _post_market_price():
 
 
 @ki.answer("capacity-market-price")
-def _answer_market_price() -> List[MarketPrice]:
+def _answer_market_price(bindings) -> List[MarketPrice]:
     from tm_capacity_pl.contract.modules.ke_interaction.service.capacity_service import get_prices
     return get_prices()
 
