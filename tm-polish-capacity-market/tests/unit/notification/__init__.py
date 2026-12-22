@@ -50,7 +50,7 @@ def init_service():
         # from main.modules.tge_api.admin_router import router as admin_router
         from tm_capacity_pl.notification.modules.rest.router import router as notification_router
 
-        rest_app = FastAPI(docs_url="/api",
+        rest_app = FastAPI(docs_url="/api",title="Notification service",
                       openapi_url="/openapi.json", redoc_url="/redoc")
         rest_app.include_router(router=notification_router, prefix="/api")
         # rest_app.include_router(router=ki_router, prefix="/ki")

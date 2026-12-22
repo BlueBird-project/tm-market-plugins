@@ -4,7 +4,7 @@ from fastapi import FastAPI
 def create_app():
     from tm_capacity_pl.notification.modules.rest.router import router as notification_router
 
-    new_app = FastAPI(docs_url="/api",
+    new_app = FastAPI(docs_url="/api", title="Notification service",
                       openapi_url="/openapi.json", redoc_url="/redoc")
     new_app.include_router(router=notification_router, prefix="/api")
     # app.include_router(router=ki_router, prefix="/ki")
